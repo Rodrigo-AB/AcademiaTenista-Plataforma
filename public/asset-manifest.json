@@ -1,19 +1,19 @@
 {
   "files": {
-    "main.css": "/static/css/main.62e0bde5.css",
-    "main.js": "/static/js/main.6c1146d9.js",
+    "main.css": "/static/css/main.e572ffd9.css",
+    "main.js": "/static/js/main.7bc0049e.js",
     "static/js/703.f700e4f4.chunk.js": "/static/js/703.f700e4f4.chunk.js",
     "static/js/379.f46fd727.chunk.js": "/static/js/379.f46fd727.chunk.js",
     "static/media/logo-ticket.png": "/static/media/logo-ticket.2b48be4429f4b9382186.png",
     "static/media/tenista_icon_gp.png": "/static/media/tenista_icon_gp.acb620fa16a18769e45d.png",
     "index.html": "/index.html",
-    "main.62e0bde5.css.map": "/static/css/main.62e0bde5.css.map",
-    "main.6c1146d9.js.map": "/static/js/main.6c1146d9.js.map",
+    "main.e572ffd9.css.map": "/static/css/main.e572ffd9.css.map",
+    "main.7bc0049e.js.map": "/static/js/main.7bc0049e.js.map",
     "703.f700e4f4.chunk.js.map": "/static/js/703.f700e4f4.chunk.js.map",
     "379.f46fd727.chunk.js.map": "/static/js/379.f46fd727.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.62e0bde5.css",
-    "static/js/main.6c1146d9.js"
+    "static/css/main.e572ffd9.css",
+    "static/js/main.7bc0049e.js"
   ]
 }
