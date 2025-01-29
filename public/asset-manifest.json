@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.afbd2012.css",
-    "main.js": "/static/js/main.cef29416.js",
+    "main.js": "/static/js/main.0b89146d.js",
     "static/js/703.f700e4f4.chunk.js": "/static/js/703.f700e4f4.chunk.js",
     "static/js/379.f46fd727.chunk.js": "/static/js/379.f46fd727.chunk.js",
     "static/media/clasemuestra-bg.jpeg": "/static/media/clasemuestra-bg.12b76b73697e7bb60d60.jpeg",
@@ -9,12 +9,12 @@
     "static/media/tenista_icon_gp.png": "/static/media/tenista_icon_gp.acb620fa16a18769e45d.png",
     "index.html": "/index.html",
     "main.afbd2012.css.map": "/static/css/main.afbd2012.css.map",
-    "main.cef29416.js.map": "/static/js/main.cef29416.js.map",
+    "main.0b89146d.js.map": "/static/js/main.0b89146d.js.map",
     "703.f700e4f4.chunk.js.map": "/static/js/703.f700e4f4.chunk.js.map",
     "379.f46fd727.chunk.js.map": "/static/js/379.f46fd727.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.afbd2012.css",
-    "static/js/main.cef29416.js"
+    "static/js/main.0b89146d.js"
   ]
 }
