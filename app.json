@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Administrador",
+    "slug": "AdminApp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.michel.admin"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "da7d08ec-cb6f-416a-9dd3-5ce488008bf3"
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
