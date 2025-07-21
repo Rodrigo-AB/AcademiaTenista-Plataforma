@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.62bb9d2f.css",
-    "main.js": "/static/js/main.8e7c4e39.js",
+    "main.css": "/static/css/main.3aad702e.css",
+    "main.js": "/static/js/main.d08bcb30.js",
     "static/js/703.f700e4f4.chunk.js": "/static/js/703.f700e4f4.chunk.js",
     "static/js/379.f46fd727.chunk.js": "/static/js/379.f46fd727.chunk.js",
     "static/media/clasemuestra-bg.jpeg": "/static/media/clasemuestra-bg.12b76b73697e7bb60d60.jpeg",
@@ -9,13 +9,13 @@
     "static/media/logo-white.png": "/static/media/logo-white.a89f0c6b4c18ef269b91.png",
     "static/media/tenista_icon_gp.png": "/static/media/tenista_icon_gp.acb620fa16a18769e45d.png",
     "index.html": "/index.html",
-    "main.62bb9d2f.css.map": "/static/css/main.62bb9d2f.css.map",
-    "main.8e7c4e39.js.map": "/static/js/main.8e7c4e39.js.map",
+    "main.3aad702e.css.map": "/static/css/main.3aad702e.css.map",
+    "main.d08bcb30.js.map": "/static/js/main.d08bcb30.js.map",
     "703.f700e4f4.chunk.js.map": "/static/js/703.f700e4f4.chunk.js.map",
     "379.f46fd727.chunk.js.map": "/static/js/379.f46fd727.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.62bb9d2f.css",
-    "static/js/main.8e7c4e39.js"
+    "static/css/main.3aad702e.css",
+    "static/js/main.d08bcb30.js"
   ]
 }
