@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Text, View } from 'react-native'
+import { Button, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { CheckIcon, FlatList, Select } from 'native-base'
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
@@ -9,7 +9,7 @@ import Loader from '../components/loader'
 import Confirm from '../components/confirm'
 
 //Extras
-import { collection, deleteDoc, doc, getDocs, query } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocs, orderBy, query } from 'firebase/firestore'
 import { db } from '../../assets/extras/connections'
 import { compareDates, getAge, getCurrentDate } from '../../assets/extras/validator'
 import { useFonts } from 'expo-font'
@@ -28,7 +28,8 @@ const ClasesMuestra = (props) => {
         confirm: false,
         selectedPlayer: null,
         playerPosition: null,
-        selectedValue: 0
+        selectedValue: 0,
+        newsletter: []
     })
 
     const [ message, setMessage ] = useState("")
@@ -109,6 +110,36 @@ const ClasesMuestra = (props) => {
         }, 50)
     }
 
+    const gettingNewsLetter = async (academias, aux, auxDos) => {
+        await getDocs(collection(db, "ClaseMuestra"), orderBy("nombre")).then(r => {
+            let news = []
+
+            r.docs.map(v => {
+                news.push({
+                    ...v.data(),
+                    id: v.id
+                })
+            })
+
+            setVariables(prev => ({
+                ...prev,
+                clases: auxDos,
+                clases_muestra: ordenarPorFechaDescendente(aux),
+                academias: academias,
+                newsletter: news,
+                loading: false
+            }))
+        }).catch(e => {
+            console.log(e)
+            setVariables(prev => ({
+                ...prev,
+                loading: false
+            }))
+
+            showMessage("Error al obtener el newsletter", "error")
+        })
+    }
+
     //Funcionn que obtiene todas las clases muestra
     const obtenerClasesMuestra = async (academias) => {
         await getDocs(query(collection(db, "ClaseMuestra"))).then(r => {
@@ -121,13 +152,8 @@ const ClasesMuestra = (props) => {
                 }
             })
 
-            setVariables(prev => ({
-                ...prev,
-                clases: auxDos,
-                clases_muestra: ordenarPorFechaDescendente(aux),
-                academias: academias,
-                loading: false
-            }))
+            gettingNewsLetter(academias, aux, auxDos)
+            
         }).catch(e => {
             console.log(e)
             setVariables(prev => ({
@@ -142,7 +168,7 @@ const ClasesMuestra = (props) => {
 
     //Funcion que obtiene las academias
     const getAcademies = async () => {
-        await getDocs(query(collection(db, "Academias"))).then(r => {
+        await getDocs(query(collection(db, "Academias"))).then(async r => {
             var aux = []
             r.docs.map(v => {
                 aux.push({
@@ -151,7 +177,7 @@ const ClasesMuestra = (props) => {
                 })
             })
 
-            obtenerClasesMuestra(aux)
+            await obtenerClasesMuestra(aux)
         }).catch(e => {
             console.log(e)
             setVariables(prev => ({
@@ -242,6 +268,15 @@ const ClasesMuestra = (props) => {
                         )
                     })
                 }
+                <Select.Item 
+                    label={
+                        variables.selectedValue == "newsletter" ?
+                            'Newsletter (' + variables.newsletter.length + ")"
+                        :
+                            'Newsletter'
+                    }
+                    value={"newsletter"}
+                />
 
             </Select>
 
@@ -250,12 +285,16 @@ const ClasesMuestra = (props) => {
                     width: "100%"
                 }}
                 data={
-                    variables.selectedValue === 0 ?
+                    variables.selectedValue == 0 ?
                         variables.clases
                     :
-                        variables.clases_muestra.filter(v => v.academia === variables.selectedValue)
+                        variables.selectedValue == "newsletter" ?
+                            variables.newsletter
+                        :
+                            variables.clases_muestra.filter(v => v.academia === variables.selectedValue)
                 }
                 renderItem={(item) => {
+                    console.log(item)
                     return (
                         variables.selectedValue === 0 ?
                             <View style={{
@@ -315,86 +354,122 @@ const ClasesMuestra = (props) => {
                                 }}>{item.item.nivel}</Text>
                             </View>
                         :
-                            <View style={{
-                                width: "100%",
-                                borderWidth: 2,
-                                borderRadius: 10,
-                                padding: 10,
-                                marginBottom: 10,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center"
-                            }}>
-                                <Text style={{
-                                    fontWeight: "bold",
-                                    fontSize: 12
-                                }}>{item.item.nombre}</Text>
-                                <Text style={{
-                                    fontSize: 12
-                                }}>{item.item.edad.toString().split("-").length > 1 ? getAge(item.item.edad.toString()) : item.item.edad} años</Text>
-
-                                <View style={{
-                                    width: "80%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    borderWidth: 1,
-                                    borderRadius: 5,
-                                    padding: 5,
-                                    marginTop: 10,
-                                    gap: 5
-                                }}>
-                                    <Text>{item.item.telefono ? item.item.telefono : "No hay telefono registrado"}</Text>
-                                    <Text>{item.item.correo ? item.item.correo : "No hay telefono registrado"}</Text>
-                                </View>
-
-                                <Text style={{
-                                    fontWeight: "bold",
-                                    width: "100%",
-                                    marginTop: 20
-                                }}>{item.item.nombre_profesor}</Text>
-                                <Text style={{
-                                    fontWeight: "bold",
-                                    width: "100%"
-                                }}>{item.item.nivel}</Text>
-                                <Text style={{
-                                    width: "100%",
-                                }}>{item.item.nombre_clase}</Text>
-
+                            variables.selectedValue == "newsletter" ?
                                 <View style={{
                                     width: "100%",
-                                    marginTop: 20,
+                                    borderWidth: 2,
+                                    borderRadius: 10,
+                                    padding: 10,
+                                    marginBottom: 10,
                                     display: "flex",
                                     alignItems: "center",
-                                    flexDirection: "row"
+                                    justifyContent: "center"
                                 }}>
                                     <Text style={{
-                                        fontWeight: "bold"
-                                    }}>Estatus: </Text>
-                                    <Text>{
-                                        item.item.checked != undefined ?
-                                            item.item.checked === false ?
-                                                compareDates(getCurrentDate(), item.item.fecha_clase) === 2 ?
-                                                    "El profesor no marco asistencia"
-                                                :
-                                                    "En proceso"
-                                            :
-                                                item.item.asistio === false ?
-                                                    "No asistio"
-                                                :
-                                                    "Asistio"
-                                        :
-                                            null
-                                    }</Text>
+                                        fontWeight: "bold",
+                                        fontSize: 12
+                                    }}>{item.item.nombre}</Text>
+                                    <Text style={{
+                                        fontSize: 12
+                                    }}>{item.item.edad.toString().split("-").length > 1 ? getAge(item.item.edad.toString()) : item.item.edad} años</Text>
+
+                                    <View style={{
+                                        width: "80%",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        borderWidth: 1,
+                                        borderRadius: 5,
+                                        padding: 5,
+                                        marginTop: 10,
+                                        gap: 5
+                                    }}>
+                                        <Text>{item.item.telefono ? item.item.telefono : "No hay telefono registrado"}</Text>
+                                        <Text>{item.item.correo ? item.item.correo : "No hay telefono registrado"}</Text>
+                                    </View>
+
                                 </View>
-
-                                <Text style={{
+                            :
+                                <View style={{
                                     width: "100%",
-                                    marginTop: 10,
-                                    textAlign: "right"
-                                }}>{getFecha(item.item.fecha_clase)}</Text>
+                                    borderWidth: 2,
+                                    borderRadius: 10,
+                                    padding: 10,
+                                    marginBottom: 10,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center"
+                                }}>
+                                    <Text style={{
+                                        fontWeight: "bold",
+                                        fontSize: 12
+                                    }}>{item.item.nombre}</Text>
+                                    <Text style={{
+                                        fontSize: 12
+                                    }}>{item.item.edad.toString().split("-").length > 1 ? getAge(item.item.edad.toString()) : item.item.edad} años</Text>
 
-                            </View>
+                                    <View style={{
+                                        width: "80%",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        borderWidth: 1,
+                                        borderRadius: 5,
+                                        padding: 5,
+                                        marginTop: 10,
+                                        gap: 5
+                                    }}>
+                                        <Text>{item.item.telefono ? item.item.telefono : "No hay telefono registrado"}</Text>
+                                        <Text>{item.item.correo ? item.item.correo : "No hay telefono registrado"}</Text>
+                                    </View>
+
+                                    <Text style={{
+                                        fontWeight: "bold",
+                                        width: "100%",
+                                        marginTop: 20
+                                    }}>{item.item.nombre_profesor}</Text>
+                                    <Text style={{
+                                        fontWeight: "bold",
+                                        width: "100%"
+                                    }}>{item.item.nivel}</Text>
+                                    <Text style={{
+                                        width: "100%",
+                                    }}>{item.item.nombre_clase}</Text>
+
+                                    <View style={{
+                                        width: "100%",
+                                        marginTop: 20,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        flexDirection: "row"
+                                    }}>
+                                        <Text style={{
+                                            fontWeight: "bold"
+                                        }}>Estatus: </Text>
+                                        <Text>{
+                                            item.item.checked != undefined ?
+                                                item.item.checked === false ?
+                                                    compareDates(getCurrentDate(), item.item.fecha_clase) === 2 ?
+                                                        "El profesor no marco asistencia"
+                                                    :
+                                                        "En proceso"
+                                                :
+                                                    item.item.asistio === false ?
+                                                        "No asistio"
+                                                    :
+                                                        "Asistio"
+                                            :
+                                                null
+                                        }</Text>
+                                    </View>
+
+                                    <Text style={{
+                                        width: "100%",
+                                        marginTop: 10,
+                                        textAlign: "right"
+                                    }}>{getFecha(item.item.fecha_clase)}</Text>
+
+                                </View>
                     )
                 }}
             />
