@@ -462,18 +462,20 @@ exports.correoBienvenida = onRequest(async (req, res) => {
 
       let nombreAcademia = "";
 
-      try {
-        await admin.firestore().collection("Academias")
-            .where("administrador", "==", data.academia)
-            .get().then((success) => {
-              nombreAcademia = success.docs[0].data().nombre_academia;
-            }).catch((error) => {
-              logger.info("ERROR: ", error);
-              nombreAcademia = "";
-            });
-      } catch (error) {
-        logger.info("ERROR: ", error);
-        nombreAcademia = "";
+      if (data.academia) {
+        try {
+          await admin.firestore().collection("Academias")
+              .where("administrador", "==", data.academia)
+              .get().then((success) => {
+                nombreAcademia = success.docs[0].data().nombre_academia;
+              }).catch((error) => {
+                logger.info("ERROR: ", error);
+                nombreAcademia = "";
+              });
+        } catch (error) {
+          logger.info("ERROR: ", error);
+          nombreAcademia = "";
+        }
       }
 
       const mailOptions = {
@@ -522,7 +524,8 @@ exports.correoBienvenida = onRequest(async (req, res) => {
                   font-weight: bold;
                 "
               >
-                📍 Ubicación: ${nombreAcademia}
+                📍 Ubicación: ${data.academia ? nombreAcademia :
+                  "Academia Tenista"}
               </p>
               <p style="
                   font-size: 14px;
@@ -586,7 +589,8 @@ exports.correoBienvenida = onRequest(async (req, res) => {
                   font-weight: bold;
                 "
               >
-                Revisa los terminos y condiciones de ${nombreAcademia}
+                Revisa los terminos y condiciones de ${data.academia ?
+                  nombreAcademia : "Academia Tenista"}
                 en: https://tenistapp2000.web.app/terms
               </p>
             </div>
