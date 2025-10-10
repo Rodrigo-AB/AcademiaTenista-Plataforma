@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.966f5fb9.css",
-    "main.js": "/static/js/main.098eff86.js",
+    "main.js": "/static/js/main.a331dda7.js",
     "static/js/703.f700e4f4.chunk.js": "/static/js/703.f700e4f4.chunk.js",
     "static/js/379.f46fd727.chunk.js": "/static/js/379.f46fd727.chunk.js",
     "static/media/clasemuestra-bg.jpeg": "/static/media/clasemuestra-bg.12b76b73697e7bb60d60.jpeg",
@@ -11,12 +11,12 @@
     "static/media/auxicon.png": "/static/media/auxicon.6936dce6d5a22c1f5e75.png",
     "index.html": "/index.html",
     "main.966f5fb9.css.map": "/static/css/main.966f5fb9.css.map",
-    "main.098eff86.js.map": "/static/js/main.098eff86.js.map",
+    "main.a331dda7.js.map": "/static/js/main.a331dda7.js.map",
     "703.f700e4f4.chunk.js.map": "/static/js/703.f700e4f4.chunk.js.map",
     "379.f46fd727.chunk.js.map": "/static/js/379.f46fd727.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.966f5fb9.css",
-    "static/js/main.098eff86.js"
+    "static/js/main.a331dda7.js"
   ]
 }
