@@ -1,0 +1,45 @@
+============================================================
+COPIAR JUGADORES TEPEYAC A ACATENISTA
+Fecha: 2026-03-12 07:47:53.638001
+============================================================
+Sede destino: Tenista Tepeyac (3TuYFFWGH673cf2a9j1R)
+
+Leyendo jugadores de tenistapp@gmail.com...
+  Total jugadores en origen: 346
+Leyendo jugadores de acatenista@gmail.com...
+  Total jugadores en destino (pre-copia): 132
+
+  Nuevos a copiar: 307
+  Saltados (ya existen): 39
+
+Iniciando copia en batches de 50...
+  Batch 1: 50 jugadores copiados (total: 50)
+  Batch 2: 50 jugadores copiados (total: 100)
+  Batch 3: 50 jugadores copiados (total: 150)
+  Batch 4: 50 jugadores copiados (total: 200)
+  Batch 5: 50 jugadores copiados (total: 250)
+  Batch 6: 50 jugadores copiados (total: 300)
+  Batch 7: 7 jugadores copiados (total: 307)
+
+============================================================
+RESUMEN DE COPIA
+============================================================
+  Jugadores en origen: 346
+  Saltados (ya existian): 39
+  Copiados exitosamente: 307
+  Errores: 0
+
+--- VERIFICACION POST-COPIA ---
+  Jugadores en destino (post-copia): 439
+  Diferencia: +307
+
+--- MUESTRA DE VERIFICACION (primeros 5) ---
+  - 0AcTwtBznvGTCQcbiYft: Camila  Hernandez  Zepeda  | sede=eiOdueRrpB1OuTiRq9V4 | clases=['Nvbz9IRC49q4tLFQ87LR', '4EDjcmoqxVnitObDZCL7']
+  - 0OSTeUbEgEreGBim5nNB: Joshimar rafael  Reyes  Zavaleta  | sede=3TuYFFWGH673cf2a9j1R | clases=[]
+  - 0ZdC6tWDIO6MfgWBNigI: Katherine Balleza  Arteaga | sede=3TuYFFWGH673cf2a9j1R | clases=[]
+  - 0oS9ZdjjmIXAPlq77uo5: PATRICIO  CONTRERAS  GOMEZ  | sede=3TuYFFWGH673cf2a9j1R | clases=[]
+  - 1@gmail.com: Isauro Silva   | sede=3TuYFFWGH673cf2a9j1R | clases=[]
+
+============================================================
+COMPLETADO - Log guardado en copiar_jugadores_log_20260312_074753.txt
+============================================================

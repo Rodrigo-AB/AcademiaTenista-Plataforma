@@ -1,0 +1,787 @@
+============================================================
+MIGRACION DE SEDES - VERSION SAFE
+Fecha: 2026-03-12 07:14:31.838109
+Log: migracion_log_20260312_071431.txt
+============================================================
+
+========================================
+Academia: acatenista@gmail.com
+========================================
+
+  --- Verificando sede default para acatenista@gmail.com ---
+  Sede default creada: eiOdueRrpB1OuTiRq9V4
+    nombre_sede: Tenista Lindavista
+    direccion_sede: Parque Deportivo Miguel Alemán, Lindavista, Lindavista Nte., 07300 Ciudad de México, CDMX
+  Sede default: Tenista Lindavista (eiOdueRrpB1OuTiRq9V4)
+
+  --- Migrando clases de acatenista@gmail.com ---
+  Total clases: 50, pendientes: 50
+  Batch 1: 50 clases actualizadas
+    + 3hwrKSSOSWnXQUyFc8pi
+    + 3us0a3j6GpgYZkCulYUs
+    + 4EDjcmoqxVnitObDZCL7
+    + 4EDjcmoqxVnitObDZCL7-casanuevaguiscafre@gmail.com-TEMP
+    + 7BNhpC56ZAWU3Xm1qJnp
+    + 7BNhpC56ZAWU3Xm1qJnp-alejcastro@gmail.com-TEMP
+    + 7PnAd2N5Xc4pRxObvmu6
+    + 7PnAd2N5Xc4pRxObvmu6-gabo@gmail.com-TEMP
+    + 7b7cXiMy74T20CAoHtxd
+    + EyXVXrGq9gD9nqJyhJFM
+    + EyXVXrGq9gD9nqJyhJFM-alejcastro@gmail.com-TEMP
+    + FgkL6r2uzqajtV3K6EJg
+    + FwL7avk1FYNg4NXjW9YK
+    + GjTjrsnF0abX6PsASAzY
+    + GjTjrsnF0abX6PsASAzY-alejcastro@gmail.com-TEMP
+    + GjTjrsnF0abX6PsASAzY-gabo@gmail.com-TEMP
+    + HPr7SUXvcdEGFERD61Lr-carloscasanueva8@gmail.com-TEMP
+    + Nvbz9IRC49q4tLFQ87LR
+    + Nvbz9IRC49q4tLFQ87LR-casanuevaguiscafre@gmail.com-TEMP
+    + O6zSIqwhd8JJTMftO44N
+    + SZozw3aVnkoFK9rdKzci
+    + THDpGp32f6tYtZUld6Zq
+    + U6JOjgPCpoEJSlrpEBkc
+    + Ucuet8r5Trgl8Cvqo5zr
+    + UgTEhhfCXdMfBFLmU7Fu
+    + XXXXXXXXXXXXXXXXXXXX-casanuevaguiscafre@gmail.com-EXT
+    + cCECyRnEsUWkDWhV61gd
+    + elF5vb8WbHGRRAmZ3iMh
+    + elF5vb8WbHGRRAmZ3iMh-carloscasanueva8@gmail.com-TEMP
+    + euY2LseBeuG9Rh2FqOH0
+    + fBDx4U1ZZPZ32ojyylrp
+    + fBDx4U1ZZPZ32ojyylrp-alejcastro@gmail.com-TEMP
+    + hmR1hYvFVMu33LxmVRid-carloscasanueva8@gmail.com-TEMP
+    + i09gOAtYCKMkwhDqEMU3
+    + innGsifEwiSJqhz0Sarq
+    + innGsifEwiSJqhz0Sarq-alejcastro@gmail.com-TEMP
+    + jVcwGsD9rHyCLMOugXjm
+    + k13rb5AWUEwR3VLt5hlI
+    + ktP9HxhCK3gL85Fxlljo
+    + mth46DbhRB6S8hRbHqV4
+    + p9Bku0EC8NkWhBpcJgue
+    + p9Bku0EC8NkWhBpcJgue-alejcastro@gmail.com-TEMP
+    + p9Bku0EC8NkWhBpcJgue-carloscasanueva8@gmail.com-TEMP
+    + paSMQbm8c6D2tjGy3BqS
+    + paSMQbm8c6D2tjGy3BqS-alejcastro@gmail.com-TEMP
+    + tdcCCBTIArRR57oER7oa
+    + uzLfsqlnFQqPkKwXDIOA
+    + vpWlrI7Wbu9O84TX9ih4
+    + wtsbKp00raI2qzWS3VeS
+    + wtsbKp00raI2qzWS3VeS-carloscasanueva8@gmail.com-TEMP
+  Resultado clases: 50 actualizadas, 0 errores
+
+  --- Migrando jugadores de acatenista@gmail.com ---
+  Total jugadores: 132, pendientes: 132
+  Batch 1: 50 jugadores actualizados
+    + 0AcTwtBznvGTCQcbiYft
+    + 3RhwkdGNEJB2r2nHQCuK
+    + 3bupBO9X6q5juBNNWfms
+    + 3oJ7K5mrk946XgOHIy7W
+    + 4fv4OMxKA9QpvQbAPa25
+    + 5FWyigKauLMZwdBQBI1X
+    + 6YX7V79m0SQPDRxFuWmD
+    + 6uVcM9bxzPIMyCIVzCJW
+    + 8Pt0VYjM6SyKkdiM4hpy
+    + 9bsoa5YifvPGKA8mfiHt
+    + 9eu5uhK3tD7p56qnjkxV
+    + BXnVxZFCEcpbewGHVfZN
+    + HCPMfJ8s9M6NUhD3JqNy
+    + MiyxKYnmRig328M4qo0K
+    + Q1D94vg4vYUUkQCBmsjv
+    + TbIb7FTs1fXL7B89bTKK
+    + XYxGXITYNT5J7kNBQrlJ
+    + XZoGD2peA1daxMQZiGtC
+    + Zh0yChwt1GgQavaw8F97
+    + a.michelle_mendiola@yahoo.com
+    + akire_elias@yahoo.com.mc
+    + aleister09@gmail.com
+    + alvaro.mercado@aceroselancla.com.mx
+    + americamrodriguezp@gmail.com
+    + ang.aguila.sal@gmail.com
+    + angelicalazaro250@gmail.com
+    + anma2c@gmail.com
+    + antapia3003@hotmail.com
+    + araceli.hernandez1809@gmail.com
+    + armando123almilla@gamil.com
+    + bDQGvoWSBPR9ZBLn0GPj
+    + benji_milenium@hotmail.com
+    + beu_monsse@hotmail.com
+    + bjarano.av_fco@hotmail.com
+    + brian13_saiyan@hotmail.com
+    + cSZlvnmhVziT7eeMvGD0
+    + cantincarq@outlook.com
+    + carlavillalobosh@hotmail.com
+    + cjC2UauteKIjrA9CVjEo
+    + cristina.mirandabecerra@gmail.com
+    + danielaperezromero677@gmail.com
+    + davidalexander@outlook.com
+    + diana.jservin@hotlook.com
+    + eagtav214@gmail.com
+    + edson.santacruz96@gmail.com
+    + eduardomontiel1290@gmail.com
+    + eguerraochoa@gmail.com
+    + emiliano_villlobosh@outlook.com
+    + enrique_ecm@hotmail.com
+    + enriquegarciaorozco@outlook.com
+  Batch 2: 50 jugadores actualizados
+    + ereza07@gmail.com
+    + esau.chanez@gmail.com
+    + estrella222213@gmail.com
+    + fETH1PQpfrWNj8VVhGie
+    + fergonzalezl0801@gmail.com
+    + ferhdztin@gmail.com
+    + fernando@century21doniz.com 
+    + gdcr0618@gmail.com
+    + gecisle@hotmail.com
+    + georgeteal0194@gmail.com
+    + gerardonoriega@hotmail.com
+    + gm3010@gmail.com
+    + greciaitalyf@gmail.com
+    + gutierrezalarconjaimeraul@gmail.com
+    + haydeeyg@hotmail.com
+    + hyAdaHbhhioNhRB1TqOB
+    + iODH1mTC9ICLTRFgUAnE
+    + jacd23@gmail.com
+    + jazmin.falconp@gmail.com
+    + jesushoraciocfe@gmail.com
+    + jjsalvagg62@gmail.com
+    + jorgedl@me.com
+    + joules.hdz@gmail.com
+    + jovedaniela567@gmail.com
+    + judithberebice.sanchez@gmail.com
+    + julietalutrillo@yahoo.com.mx
+    + karla.leon87@gmail.com
+    + ladosinvertidos@gmail.com
+    + laekarlarizo@gmail.com
+    + lorenash2016@gmail.com
+    + lualmartinez1@gmail.com
+    + luciacarolina.cass@gmail.com
+    + luis.tge@gmail.com
+    + maliciabalderas@gmail.com
+    + marianmedinardgz@gmail.com
+    + mariocarmain1@gmail.com
+    + maxfdz2@hotmail.com
+    + mayeldecj3612@gmail.com
+    + mejiagutierrezairithsofia@gmail.com
+    + melyvar14@gmail.com
+    + migisrsansan@gmail.com
+    + mmmlibre@hotmail.com
+    + monkeyshop@hotmail.es
+    + monylyzita@hotmail.com
+    + mrillution2007@gmail.com
+    + mtra.rubi.sanchez@gmail.com
+    + natygal1980@gmail.com
+    + no@gmail.com
+    + nytrura@gmail.com
+    + ouS0b1etTAM1gPhMQOOO
+  Batch 3: 32 jugadores actualizados
+    + pablo_galan@live.com.mx
+    + paolavelazquezg@gmail.com
+    + pedroolivera309@gmail.com
+    + pennyponce@hotmail.com
+    + psmcomexaviation@gmail.com
+    + rafael.abogado@gmail.com
+    + raulmgh1@gmail.com
+    + regirere170606@gmail.com
+    + renatamorales007@gmail.com
+    + reycaral05@gmail.com
+    + ricardo.diaz.real4423@gmail.com
+    + roca1811@hotmail.com
+    + rodrocaz@gmail.com
+    + sNC55vUGo1ysdV0xrFwn
+    + saharamariana@hotmail.com
+    + saharamgz@gmail.com
+    + salazar.nelly@yahoo.com.mx
+    + sansosa777@gmail.com
+    + santaclaushs@hotmail.com
+    + santiago.martinez.ilp@gmail.com
+    + sn_rjp@hotmail.com
+    + soyer-33@hotmail.com
+    + tacvbita1@hotmail.com
+    + udisemba@hotmail.com
+    + val.rey1802@gmail.com
+    + vcardenasrodrigro@gmail.com
+    + villasanchezangelismael@gmail.com
+    + ximenagodinez165@gmail.com
+    + yael_salazcas13@hotmail.com
+    + yeseniacortesgonzalezmx@gmail.com
+    + z4zBnQFaOOXg0bjzSwVr
+    + zoemarketnavarro@gmail.com
+  Resultado jugadores: 132 actualizados, 0 errores
+
+  --- Verificacion post-migracion de acatenista@gmail.com ---
+  OK: Clase 3hwrKSSOSWnXQUyFc8pi - sede=eiOdueRrpB1OuTiRq9V4, nombre=Etapa roja / Adultos
+  OK: Clase 3us0a3j6GpgYZkCulYUs - sede=eiOdueRrpB1OuTiRq9V4, nombre=Etapa verde / Juvenil 12 a 18 años
+  OK: Clase 4EDjcmoqxVnitObDZCL7 - sede=eiOdueRrpB1OuTiRq9V4, nombre=Etapa naranja / Infantil 8 a 12 años
+  OK: Clase 4EDjcmoqxVnitObDZCL7-casanuevaguiscafre@gmail.com-TEMP - sede=eiOdueRrpB1OuTiRq9V4, nombre=Etapa naranja / Infantil 8 a 12 años
+  OK: Clase 7BNhpC56ZAWU3Xm1qJnp - sede=eiOdueRrpB1OuTiRq9V4, nombre=Clase D / Adultos
+  OK: Jugador 0AcTwtBznvGTCQcbiYft - sede_default=eiOdueRrpB1OuTiRq9V4, nombre=Camila  Hernandez  Zepeda 
+  OK: Jugador 3RhwkdGNEJB2r2nHQCuK - sede_default=eiOdueRrpB1OuTiRq9V4, nombre=Alain  Ramos Carrillo
+  OK: Jugador 3bupBO9X6q5juBNNWfms - sede_default=eiOdueRrpB1OuTiRq9V4, nombre=Jesus Eduardo Jimenez Medina
+  OK: Jugador 3oJ7K5mrk946XgOHIy7W - sede_default=eiOdueRrpB1OuTiRq9V4, nombre=Emilio  Vargas García
+  OK: Jugador 4fv4OMxKA9QpvQbAPa25 - sede_default=eiOdueRrpB1OuTiRq9V4, nombre=Julieta  Navarro  Serna
+  Clases sin sede restantes: 0
+  Jugadores sin sede_default restantes: 0
+
+========================================
+Academia: tenistapp@gmail.com
+========================================
+
+  --- Verificando sede default para tenistapp@gmail.com ---
+  Sede default creada: LjJAhzTcdBPBDXDcPmzY
+    nombre_sede: Tenista Tepeyac
+    direccion_sede: Deportivo 18 de Marzo, Tepeyac Insurgentes, Gustavo A. Madero, 07020 Ciudad de México, CDMX
+  Sede default: Tenista Tepeyac (LjJAhzTcdBPBDXDcPmzY)
+
+  --- Migrando clases de tenistapp@gmail.com ---
+  Total clases: 165, pendientes: 165
+  Batch 1: 50 clases actualizadas
+    + 02cO9aBDT5q4dMmJ7CcD
+    + 06UWmMkibap21GYkoQDa
+    + 0JKBhFXVgdr3684K9AOW
+    + 0Q6zakwzOZ9e7qfBYDCm
+    + 0Z7ws1TJujlbBvGJiU8O
+    + 0bdjfQenKGh8BS1HTBVV
+    + 15L18wL0Q94NWc4xr0tM
+    + 1cgqLgLioce25jw1hUoF
+    + 1dl0zjQeKlp26OvpWJz1
+    + 1r3ZmyB8TyG5yhLt6Uz8
+    + 1w516SI4kwYmO4q50eEL
+    + 2xf1YpD21XMfLrNwaWJj
+    + 3ZUgAucSg9DIVVHGXypx
+    + 3ln57u0u4Xc3MU4g6y7p
+    + 3nqTeAUHPCW7kJ9pTMI7
+    + 3oVAr9b0k3kpuTaxdu8A
+    + 4nvWKO4T8prQ7w9dw9zx
+    + 4o0ZOBEjbK5FsnjJeGfD
+    + 4qXki5QXwjUK1GOSPZY1
+    + 5Aoe16BWDaEfT5JeHx9o
+    + 5ggFoEb2jylon1uDWt6l
+    + 5mxpjZLSJmEcEEMiXftg
+    + 5rMMwlDWhIa46FbsU9Zu
+    + 6FUzmQ3T1IuitVzQrJQm
+    + 6H6JHgzRXQWs13HPFsQU
+    + 73xyEutPlWZMAtBpXbIX
+    + 7l5RGJN9563xrqdFmfcb
+    + 8heokWcVM4a5r4tGSPVu
+    + 8mm6bAfaV6CNlVIWEQIW
+    + 9906TpaLDBRfGjyinAd6
+    + 9iPlC8CRkezQh9nCpWnD
+    + AAO44gqG2HgcP1rYrjh6
+    + ASBgJ145to3B3w4UhoG0
+    + B20KKVpT809ZCqXevgu0
+    + B48OKp1csHwb4d75wKL2
+    + BQsKNj3xza3L9IjiW8pW
+    + BX6DROj0t3s9QDs0JBBS
+    + BYoNMkSRsidr5ck3iy49
+    + BZdZkxefe4mLY8n7VTfj
+    + BjgPFmiUrtDSOdBv1QIo
+    + BqWUIESO8ntYk4xR5QHv
+    + CrrzvDGFjBYfqhD1LDYu
+    + DV9MtNKjE5VVzNnQDf3Y
+    + DiKXCSOjZMYNyfVdpZMW
+    + FRs4Dcgv6GRZIYJvM8lj
+    + FqIasloxn5LI5jHA0qLx
+    + G5leo09cmJqyJovOiTrW
+    + GLGsWmoHiJCjX9rPqn6r
+    + JZMVMXU22QoCfVlTVok7
+    + L6zlBACBrg198L5nlWM1
+  Batch 2: 50 clases actualizadas
+    + LQmSqbfzyYnl1rsq7wjh
+    + LgcdLuq4XqDl5mVpdzyO
+    + LiKoFuTwa72P3sOt3U8W
+    + Llok1QgcAbMaEiHxNTiN
+    + MKySuxIiKFOqT5usfTvD
+    + McOt2GAm5lNWJSEJP2nh
+    + MdoGJMdLNBMFsU2YM9qW
+    + MfCaRMNEU66nCsmnEHky
+    + MheLt2Ufu1IyeW17xtkN
+    + MiKXARnAFTP9nKhbopU9
+    + N1xa0ATbN2cQCOOBziYv
+    + NEAy0wfKr6u8IA4qlVy0
+    + NwTtIdXvG4qQDVF53N3j
+    + NxdVPDa3U9aCFDIdQvYj
+    + O7c1cGVtMDyJrd05hrxm
+    + OybCuv3LtADxtyiP8IMY
+    + PB3rlyMyKy9laISoBZDN
+    + PHQ03dxmJkXs0YVEiN0K
+    + PN4BwA151UJLLbISswGn
+    + PS2cQkof3yRKFWSpJx2y
+    + PTjXHlZDyVPr267qxJV5
+    + PYTYrCpLV5sR2zxaO9Ox
+    + PccoPhy92RQjphhneNQ6
+    + Pdue3OERaeDu7wWVJFSE
+    + Pj5TNJyjwlVIPmFwPNMZ
+    + QkMMdPylDgAuBX4qbzXD
+    + QrPR63LpZx8i88Qzpl9y
+    + R0Jft0wXJuH6WuQSz4CY
+    + R4KMUD8V4X0cTOs6XBde
+    + RDdmGBSLZEJ8EMsCNiL5
+    + RHLmzxBupXmCFyYuW4q7
+    + RTMpHdqTcGY31xdEE2m1
+    + SPQ5ywtbIahVSJ2JNzwV
+    + SVq3P4i2PcIcOdySnKM1
+    + ScXls8w6f1LbDeeVvRwP
+    + Sy1cSz0TkXnAJQk1zmW6
+    + TBGI0tjZ37kiXnRcHCFg
+    + TCLNrWAdoqnMzvbDlBY1
+    + Td8iPjr37VHxCu2Tpjoa
+    + TeSLOObLkqQH0tvvs1qt
+    + U5HDlZzhYWAAoKQdNBfh
+    + URWaJrgkOVhEej2Ihqf8
+    + VQKky8Q2wcnikxhs0gHr
+    + Vg51TZS6OW3kat9bFKmU
+    + Vlr5RBqcatEyfEaXm5As
+    + Vq6EhWtfk7M12fQootel
+    + W4jmKW25xECgQz2BZOW7
+    + WnY9JsCM15iXHCa0G8D1
+    + WrzQEvt46yjm4Bfh5Eku
+    + XXXXXXXXXXXXXXXXXXXX-hfragam@gmail.com-EXT
+  Batch 3: 50 clases actualizadas
+    + XXXXXXXXXXXXXXXXXXXX-pacocasagui@gmail.com-EXT
+    + XtPVuw9FnvStCkhNBJCe
+    + Y6nAyTAUVFYsT3NRB3j5
+    + Y6nAyTAUVFYsT3NRB3j5-pacocasagui@gmail.com-TEMP
+    + YLT3xFbRLjTYDEVWfEiL
+    + YevOmFGO13JWmzJTrLSD
+    + Z9yfOj0dMGcfPXr3Ej3w
+    + ZF7nXnAruZ1daYtnSti7
+    + ZYDKLX74rqxpv0WR0Q5x
+    + ZgOufh9HxuloBCdm9fyO
+    + aTLoIHW7NkH3nl0yqsdT
+    + amd7dUdGZtxpRKOyZ8L3
+    + bjvd0EVoQ3n0XFK6h7k3
+    + bwJu0iFhm0uc0T6BMiFP
+    + cc7sM9wPFanlRj5IbWU2
+    + dVELDzmkdoL1vTtirWEV
+    + dmq1rwmpBBWosCC1kEo4
+    + e6RdxNtQksjybBohbDqP
+    + eNt41lltalzf3MLIdYGs
+    + eUcYmRNHUYmYm5bpp22l
+    + evjt68siMjmbW67yiV7I
+    + fcXZEoWzN3Dx4pRHJBK1
+    + gXlDqJzfWcgdwqXf4W77
+    + gnAOKyTwxGK07iMWrV7k
+    + h33j0lo6Z7h9Yjy1glm8
+    + hZknYKSihVi428XgGJKW
+    + hkm63G7nDlson3McdnTQ
+    + iFUIXZN4KqKfHF5Iac4b
+    + ipKhM4yt0kmdI0nfu2JG
+    + jl1oaFQEqDtkENPp7apw
+    + kEDfDEs44AkTolXLkO6F
+    + koFqAKgEswvvM27Pivt9
+    + lFVzfy43FTHpnIU7X3ik
+    + lRlyacGm8YeETKikIYbn
+    + lj8LciYpyA0M2eCbSPWh
+    + m5Ypkl4KFWdJOqA720rk
+    + m5Ypkl4KFWdJOqA720rk-pacocasagui@gmail.com-TEMP
+    + mkl1PlVEWGg3zeURMISy
+    + nhCcRO4B09RpmH0TVhwD
+    + nr3rpvgW2887VT9PwxS7
+    + nsbl2Wywx7Whk5oJgvRb
+    + oltaaU1mh7LsXxjgv7nI
+    + phwpa6WYHAq6KnkmaAKG
+    + prAsh6X0K2IetN5e803Z
+    + qSfJk9esJDfTBcDRm5nI
+    + qnq7TkccMPRXLV2HoEuY
+    + rjUL5iuHqdGacsi8Mo7b
+    + rkKNn8D8k8C305lww8Qe
+    + ru2bppj0Jk0vCTZ7UZkK
+    + ruif7nfYcBnlXnaVL4nT
+  Batch 4: 15 clases actualizadas
+    + sAw6ekVzwYHcYXsibnye
+    + sgmpKLqNxbVLZjIEAOTs
+    + ssXcP7yZ7eLOSp8TL5eX
+    + tSNRKGKBiz3iAcTNg5nR
+    + uJPZZ3IwXa38DWE8UvSx
+    + vA4BDwQl8ZexyvzUJiC2
+    + vN3tBEqKnkEw64HlMCTP
+    + vmmXhHFslOyIgw6SPEro
+    + xHPaUiLkupGHGF7q8eQm
+    + xvmaKY59H6D8De0bkILV
+    + ynw9NExPDO0H04ykwwFw
+    + z6eHHhlEZVtwoys1zXVE
+    + z9eYJEGwyAfo3VL0PNa9
+    + zJGMV6t9Zommz51H44sJ
+    + zxn6n5bA0fVp3z5LFZmm
+  Resultado clases: 165 actualizadas, 0 errores
+
+  --- Migrando jugadores de tenistapp@gmail.com ---
+  Total jugadores: 346, pendientes: 346
+  Batch 1: 50 jugadores actualizados
+    + 0AcTwtBznvGTCQcbiYft
+    + 0OSTeUbEgEreGBim5nNB
+    + 0ZdC6tWDIO6MfgWBNigI
+    + 0oS9ZdjjmIXAPlq77uo5
+    + 1@gmail.com
+    + 1ozrdiZMfBKQIYaCcdTs
+    + 28oGfpROYepfCuGfDmbz
+    + 36sLTODJxREjd1wBHmCa
+    + 3KodeS77pXQXPUyADo4W
+    + 513zj9ECRdC93hbZD4Ok
+    + 7FW5QIYwS7tNmPR0FTVk
+    + 7VBplRvwJZt4E7lrG0XR
+    + 7u5jKh0Jzhvs6Z9ttWON
+    + 8mOK9EGlakYqHCinMCzF
+    + 9511.dian@gmail.com
+    + 99V8Gdq2amRHHYMgk94o
+    + 9eu5uhK3tD7p56qnjkxV
+    + Aa27vOjp77xbNijNxCef
+    + B9djv9rxz4rQdeI9F4sq
+    + BXnVxZFCEcpbewGHVfZN
+    + EtIcSBNjwkYQvPfSpVUW
+    + FmB3PwHIOWxvmeVblHeL
+    + G0E3vBVFAyulL0XZIo4w
+    + GWLAYmp6FSMUALYguwhI
+    + HCPMfJ8s9M6NUhD3JqNy
+    + HpCchvZtjgftKARI3WCF
+    + Isaacrh82@gmail.com
+    + LbZAxry1PvISzpnHsSIy
+    + Ltgkz3HbjkxG8BlUSg8M
+    + MiyxKYnmRig328M4qo0K
+    + OWKwXDYIbVVg5aKiDrNT
+    + Q1D94vg4vYUUkQCBmsjv
+    + Qed238rVauN5dHm8GLRB
+    + RmeQL1urJZmv9TyVpFXX
+    + VQ8yQIzmusT2ir7IA6Aw
+    + XFdfDCWit6b1HLLdMM2Y
+    + XgwaeVNvXxZaRsziDcpO
+    + Xr1VBl8IwmKHLw1Ep3ar
+    + Y0SgqugEF7C9vW4106Hv
+    + Y3SNOPliZNSc3CyjuF0W
+    + a.elizabeth.e@hotmail.com
+    + a@gmail.com
+    + abidani590@gmail.com
+    + acervant_g@hotlook.com
+    + adrianalorancaw@gmail.com
+    + adrianamasn@hotmail.com
+    + afalbertofalcon@yahoo.com.mx
+    + aghg1406@gmail.com
+    + aidenarme4@gmail.com
+    + aifosmoca7@gmail.com
+  Batch 2: 50 jugadores actualizados
+    + akire_elias@yahoo.com.mc
+    + alan.arxgon@gmail.com
+    + alcalad32@yahoo.com.mx
+    + alday87@gmail.com
+    + alejandro.hernandez001237@gmail.com
+    + alejandromalb09@gmail.com
+    + alejandroramirez.as@yahoo.com
+    + alexav01@hotmail.com
+    + alexosio@hotmail.com
+    + alexyaovin@gmail.com
+    + alfonso.guzman@rockandoil.org
+    + almacen.colote@ail.com
+    + almacengarcia40@gmail.com
+    + alvarianone@gmail.com
+    + alvaro.mercado@aceroselancla.com.mx
+    + alvaro7980@gmail.com
+    + amrojog@gmail.com
+    + ana.floreshin@gmail.com
+    + anahi.mol.to@gmail.com
+    + andrealpzra@gmail.com
+    + ang.aguila.sal@gmail.com
+    + anyguerrero68@gmail.com
+    + apaolaminor@gmail.com
+    + apolo13alf@gmail.com
+    + araceli0307@hotmail.com
+    + are.ro.96@gmail.com
+    + areli.cast07@gmail.com
+    + armando123almilla@gamil.com
+    + arq_raulriestra@yahoo.com.mx
+    + atzintv@gmail.com
+    + avillegasmoreno@hotmail.com
+    + backshak30@gmail.com 
+    + batiarthur10@gmail.com
+    + becksrai@gmail.com
+    + benjaprice@hotnail.com
+    + bjarano.av_fco@hotmail.com
+    + blancae.medina1828@gmail.com
+    + bolitoszo@hotmail.com
+    + brenda.espinosa107@gmail.com
+    + brian13_saiyan@hotmail.com
+    + c21fernando@hotmail.com
+    + caas_sandra@yahoo.com.mx
+    + carlavillalobosh@hotmail.com
+    + carolpdl@hotmail.com
+    + cassandra.melendez@politicas.unam.mx
+    + cesar.j.hernandez.dz@hotmail.com
+    + chamejara@gmail.com
+    + chipocle.alb@icloud.com
+    + cjhernandez@infonavit.org.mx
+    + claudia.dom2105@gmail.com
+  Batch 3: 50 jugadores actualizados
+    + cmedinabri@gmail.com
+    + cngacosta@gmail.com
+    + contacto.adrianajara@gmail.com
+    + contadorabrahamsoriano@gmail.com
+    + cristoferadan@outlook.com
+    + cut@gmail.com
+    + daaloc211@gmial.com
+    + daniel.parkermtz@gmail.com
+    + daniellahuertaps@gmail.com
+    + danielmiyoni@gmail.com
+    + dannymote.dl@gmail.com
+    + dianalunna.o@gmail.com
+    + diegowgb@icloud.com
+    + dietamham@gmail.com
+    + drWF2Tuk3cHSMlGVgLgR
+    + eashaidaguirre@gmail.com
+    + eduardo.valgal2310@gmail.com
+    + edwinp9709@gmail.com
+    + eli.8fh@gmail.com
+    + elinayeli89@gmail.com
+    + emiliano10.en@gmail.com
+    + emiliano_villlobosh@outlook.com
+    + emiliofutb@gmail.com
+    + enrique_ecm@hotmail.com
+    + erika.roa@hotmail.com
+    + eruiz02@gmail.com
+    + esau.chanez@gmail.com
+    + esme.7372@hotmail.com
+    + esojhl@hotmail.com
+    + estconzis@gmail.com
+    + estrella222213@gmail.com
+    + eva.plancartea@gmail.com
+    + eve.bebe01@gmail.com
+    + fabs.hdz.otz@gmail.com
+    + fausto_ciceno@hotmail.com
+    + fbaltrazar@gmail.com
+    + fcomond03@gmail.com
+    + fehape@hotmail.com
+    + felipe.donjuan@uabc.edu.mx
+    + fer246700@gmail.com
+    + ferchapalp@gmail.com
+    + fernanda2016300918@gmail.com
+    + fernandezoscar2427@gmail.com
+    + fernando@century21doniz.com 
+    + fernnadezoscar2427@gmail.com
+    + fgriRrvz36wVGin5XPGL
+    + fierro.beto@gmail.com
+    + fm47KD9nwqIQ7hVpogD1
+    + g.palmero@me.com
+    + galansanaur@gmail.com
+  Batch 4: 50 jugadores actualizados
+    + gceram@hotmail.com
+    + genaroha_09@hotmail.com
+    + gerardonoriega@hotmail.com
+    + ggamarra3@gmail.com
+    + giselabuendiaa@gmail.com
+    + gmaguirrela@hotmail.com
+    + gmendieba@hotmail.com
+    + gonzff0071@yahoo.com.mx
+    + guelogus@hotmail.com
+    + gywbXN8tSOtwInBKxQr7
+    + h_ramirezleon@hotmail.com
+    + haziel.irigoyen.z@gmail.com
+    + hinojosadr@gmail.com
+    + hiramlaredo@hotmail.com
+    + hugo_gonzalez.enriquez@hotmail.com
+    + i7560189@gmail.com
+    + ian.lopez.vaz@gmail.com
+    + icenteno.andrade@gmail.com
+    + idavistro@gmail.com
+    + igr.psi@gmail.com
+    + ilse1205@hotmail.com
+    + irmavillamil1@gmail.com
+    + irving.romero0514@gmail.com
+    + isaacmvm@hotmail.om
+    + iscovisc@gmail.com
+    + ivanavarela30@gmsil.com
+    + ivantaniguchi@gmail.com
+    + ivermaniac@hotmail.com
+    + j.jimeznajera@hotmail.com
+    + j_lalvarez@hotmail.com
+    + jacd23@gmail.com
+    + jcortes506@gmail.com
+    + jeso1224@gamil.com
+    + jessica.reyes_14@hotmail.com
+    + jisc.108@outlook.com
+    + jjrubalcava@hotmail.com
+    + joanaelizabethsalas@gmail.com
+    + jobcgz@gmail.com
+    + joe.romero0710@gmail.com
+    + jorge_67gg@yahoo.com.mx
+    + joseantonioandrade090@gmail.com
+    + jovedaniela567@gmail.com
+    + jsolvaz18@gmail.com
+    + juaancs07@gmail.com
+    + julian11cf@gmail.com
+    + juliopalma@gmail.com
+    + karimetita@gmail.com
+    + karina.almo96@gmail.com
+    + karla.f.castilo96@gmail.com
+    + karla.leon87@gmail.com
+  Batch 5: 50 jugadores actualizados
+    + le_99@outloo.com
+    + leblanc_pg@hotmail.com
+    + lecaruz09@gmail.com
+    + leomag_7@hotmail.com
+    + leonardoaer@hotmail.com
+    + leurregor@gmail.com
+    + lilia.romg@gmail.com
+    + lj.molina.r@outlook.com
+    + llanid91@gmail.com
+    + lnca.rociosanmartin@gmail.com
+    + log.chacav@gmail.com
+    + lorysom@outlook.com
+    + lourdes_herrera01@hotmail.com
+    + lramirez_abogados@hotmail.com
+    + luc.chacab@gmail.com
+    + luis.erick@hotmail.es
+    + luis.leguizamo96@gmail.com
+    + luis.tge@gmail.com
+    + luis_49sf@hotmail.com
+    + luisadander@yahoo.com.mx
+    + luisdanielvip@hotmail.com
+    + m1duAY9WsD4M0p5KmxpK
+    + maferag85@gmail.com
+    + manuces31@gmail.com
+    + mari-rh@hotmail.com
+    + mariabazanallana@gmai.com
+    + mariana.casanueva.g@gmail.com
+    + mariana160400@gmail.com
+    + marianadelarosajuarez@gmail.com
+    + marianahernandez_29@hotmail.com
+    + mariaso.mx26@gmail.com
+    + mario.breña@gmail.com
+    + marisds10@gmail.com
+    + marriaesan@yahoo.com.mx
+    + mau.m.perez@hotmail.com
+    + maxfdz2@hotmail.com
+    + maximo.jacob1607@gmail.com
+    + mcornejoq2@gmail.com
+    + mesanchezgar@gmail.com
+    + metiadic.fer@gmail.com
+    + miguel_angel_motoya@hotmail.com
+    + mikeperezlopez15@hotmail.com
+    + mirandaadan@hotmail.com
+    + mmmlibre@hotmail.com
+    + moraleslaf@icloud.com
+    + mwpV5DyqzxbPjZOVlUgj
+    + nadia.aguirre2005@gmail.com
+    + nadiahg25@gmail.com
+    + nashua.2811@gmail.com
+    + nataliacarrillo411@gmail.com
+  Batch 6: 50 jugadores actualizados
+    + nathaliatotoro@icloud.com
+    + nellymvc@hotmail.com
+    + no1@gmail.com
+    + no5@gmail.com
+    + no@gmail.com
+    + nocorreo5@gmail.com
+    + norma_rom@hotmail.com
+    + nytrura@gmail.com
+    + oc.mex@hotmail.com
+    + ofernndez@yahoo.con.mx
+    + ojimper76@hotmail.com
+    + omar.bravo_al@outlook.com
+    + ortgacruzo80@gmail.com
+    + ortizcristina113@gmail.com
+    + osorss@hotmail.com
+    + osvaldo.fath@gmail.com
+    + ouS0b1etTAM1gPhMQOOO
+    + pacocasagui@gmail.com
+    + pao161003@hotmail.com
+    + paola.lopezro18@gmail.com
+    + paolavelazquezg@gmail.com
+    + patydrv18@outlook.com
+    + petsaccesorios1507@gmail.com
+    + psmcomexaviation@gmail.com
+    + raelgraelg@gmail.com
+    + rafaefita_2294@outlook.com
+    + ramirezdiazgh@gmail.com
+    + rayo78serv@gmail.com
+    + rayrdz1981@gmail.com
+    + rcruzvaldivia@gmail.com
+    + renatamorales007@gmail.com
+    + reycaral05@gmail.com
+    + rhcpsoto@gmail.com
+    + rhernandezo@proton.me
+    + rjacome21@outlook.com
+    + rmila0160@gmail.com
+    + rodrigo29cf@gmail.com
+    + rodrigogramosh@gmail.com
+    + rodrocaz@gmail.com
+    + rogerconta77@hotmail.com
+    + romorl@outlook.com
+    + rzn3nOQhyWE9QehksUxp
+    + sEEtULT1tA7vrcOCayQ8
+    + sNC55vUGo1ysdV0xrFwn
+    + saharamariana@hotmail.com
+    + salvador.roman91@gmail.com
+    + samyore11@gmail.com
+    + sansosa777@gmail.com
+    + santaclaushs@hotmail.com
+    + schnomi@hotmail.com
+  Batch 7: 46 jugadores actualizados
+    + sebastian91zalapa@gmail.com
+    + sebastiancasillascaudillo@gmail.com
+    + sergio.murrieta27@gmail.com
+    + sergio_94360@hotmail.com
+    + shVTrzCYGxWgwkm3faQP
+    + soffi.sanchezp@gmail.com
+    + sofia_sag@hotmail.com
+    + solaresmarina@hotmail.com
+    + soyer-33@hotmail.com
+    + soyuz09@hotmail.com
+    + superkartsury@gmail.com
+    + sussytru@hotmail.com
+    + tadeotorrescastillo@gmail.com
+    + tal.smaruri@gamil.com
+    + thaniazamoranop@gmail.com
+    + tjSY0XyDXoYCwB6HltwJ
+    + tsal.contacto@gmail.com
+    + tuvicioncolor@gmail.com
+    + ugalmarilu@gmail.com
+    + ulises_padillar@msn.com
+    + up6KeA8ZqMh6xOeOKSMl
+    + uzielml24@gmail.com
+    + vC9AVF1eRe2SJ2fcgfJM
+    + vacruzp0593@gmail.com
+    + valems0708@gmail.com
+    + valeria.zetina17@gmail.com
+    + vanesa,vences81@gmail.com
+    + vanesa.rodriguez@ibac.mx
+    + veronicaovin@gmail.com
+    + veronocasm1501@gmail.com
+    + vhCaV9AOpdkvYp0dpqR8
+    + victorgb76@hotmail.com
+    + villasanchezangelismael@gmail.com
+    + wIAhnoOEOU2Xh5zsRMpU
+    + xatho.xz@gmail.com
+    + xfrayde@gmail.com
+    + xime.perez1@icloud.com
+    + ximenaaoropezarivero@gmail.com
+    + xkNeMrdkITMSdQCoJUx5
+    + xoch.dam.21@gmail.com
+    + yamelrv1903@gmail.com
+    + yazzamores@gmail.com
+    + yeni.lecona@hotmail.com
+    + yojamelie@gmail.com
+    + yussefrivers@gmail.com
+    + zidfer@gmail.com
+  Resultado jugadores: 346 actualizados, 0 errores
+
+  --- Verificacion post-migracion de tenistapp@gmail.com ---
+  OK: Clase 02cO9aBDT5q4dMmJ7CcD - sede=LjJAhzTcdBPBDXDcPmzY, nombre=Etapa roja / Adultos
+  OK: Clase 06UWmMkibap21GYkoQDa - sede=LjJAhzTcdBPBDXDcPmzY, nombre=Clase D / Adultos
+  OK: Clase 0JKBhFXVgdr3684K9AOW - sede=LjJAhzTcdBPBDXDcPmzY, nombre=David Gamboa
+  OK: Clase 0Q6zakwzOZ9e7qfBYDCm - sede=LjJAhzTcdBPBDXDcPmzY, nombre=Dany Luevano y Rodrigo R.
+  OK: Clase 0Z7ws1TJujlbBvGJiU8O - sede=LjJAhzTcdBPBDXDcPmzY, nombre=Clase D / Adultos
+  OK: Jugador 0AcTwtBznvGTCQcbiYft - sede_default=LjJAhzTcdBPBDXDcPmzY, nombre=Camila Hernandez  Zepeda
+  OK: Jugador 0OSTeUbEgEreGBim5nNB - sede_default=LjJAhzTcdBPBDXDcPmzY, nombre=Joshimar rafael  Reyes  Zavaleta 
+  OK: Jugador 0ZdC6tWDIO6MfgWBNigI - sede_default=LjJAhzTcdBPBDXDcPmzY, nombre=Katherine Balleza  Arteaga
+  OK: Jugador 0oS9ZdjjmIXAPlq77uo5 - sede_default=LjJAhzTcdBPBDXDcPmzY, nombre=PATRICIO  CONTRERAS  GOMEZ 
+  OK: Jugador 1@gmail.com - sede_default=LjJAhzTcdBPBDXDcPmzY, nombre=Isauro Silva  
+  Clases sin sede restantes: 0
+  Jugadores sin sede_default restantes: 0
+
+============================================================
+RESUMEN FINAL
+============================================================
+Clases actualizadas: 215
+Jugadores actualizados: 478
+Errores totales: 0
+Verificacion: PASSED
+Log guardado en: migracion_log_20260312_071431.txt
+============================================================
