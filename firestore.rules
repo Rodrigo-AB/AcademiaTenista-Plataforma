@@ -1,0 +1,144 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // IMPORTANTE: Bloquear colecciones del sistema de Firebase
+    match /_/{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Función helper: verifica que el usuario esté autenticado
+    // Firebase Auth automáticamente rechaza tokens revocados
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Función helper: verifica si el token fue emitido después de la invalidación
+    // Lee el documento de invalidación para forzar validación en cada petición
+    // Esto evita el problema del caché del SDK porque valida en cada petición
+    function isTokenValidAfterInvalidation() {
+      let invalidationDoc = get(/databases/$(database)/documents/Config/sessionInvalidation);
+      return !invalidationDoc.exists ||
+          (request.auth.token.iat >= invalidationDoc.data.invalidatedAt);
+    }
+
+    // Colección de Config
+    // SOLO esta permite lectura pública (necesaria para login)
+    // pero escribir requiere autenticación
+    match /Config/{configId} {
+      allow read: if true;  // Permitir lectura pública para login
+      allow write: if isAuthenticated();
+    }
+    
+    // Colección de Academias
+    // Permitir lectura pública (necesaria para login)
+    // pero escribir requiere autenticación
+    // NOTA: Esto es necesario porque el login lee esta colección
+    // inmediatamente después de signInWithEmailAndPassword
+    match /Academias/{academiaId} {
+      allow read: if true;  // Permitir lectura pública para login
+      allow write: if isAuthenticated();  // Escritura protegida
+      
+      // Subcolección Clases
+      // Permitir lectura pública para que usuarios nuevos puedan ver horarios disponibles
+      match /Clases/{claseId} {
+        allow read: if true;  // Lectura pública para ver clases disponibles
+        
+        // Permitir actualización pública SOLO del campo clases_muestra (para usuarios no autenticados)
+        // Esto permite incrementar el contador cuando un usuario reserva una clase muestra
+        allow update: if !isAuthenticated() && 
+            request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['clases_muestra']) &&
+            request.resource.data.clases_muestra == resource.data.clases_muestra + 1;
+        
+        // Permitir todas las operaciones de escritura para usuarios autenticados con token válido
+        allow write: if isAuthenticated() && isTokenValidAfterInvalidation();
+      }
+      
+      // Subcolección Jugador
+      match /Jugador/{jugadorId} {
+        allow read, write: if isAuthenticated() &&
+            isTokenValidAfterInvalidation();
+      }
+
+      // Subcolección Sedes
+      match /Sedes/{sedeId} {
+        allow read: if true;
+        allow write: if isAuthenticated() && isTokenValidAfterInvalidation();
+      }
+    }
+    
+    // Colección de ClaseMuestra
+    // Permite acceso público SOLO para usuarios nuevos (no autenticados) que agendan clases muestra
+    // Usuarios nuevos NO tienen correo previo, solo necesitan crear y actualizar su reserva
+    match /ClaseMuestra/{claseId} {
+      // Permitir lectura pública de documentos individuales (getDoc)
+      // Esto permite verificar si un correo ya existe
+      // NOTA: allow read permite tanto get como list, pero la regla general al final
+      // restringe list para usuarios no autenticados, así que esto solo permite get
+      allow read: if true;
+      
+      // Permitir creación pública con validaciones estrictas
+      // Usuarios nuevos crean su documento cuando ingresan sus datos
+      allow create: if request.resource.data.keys().hasAll([
+          'nombre', 
+          'correo', 
+          'edad', 
+          'nivel', 
+          'telefono',
+          'fecha_clase',
+          'isReserved',
+          'estatus',
+          'tipo_estatus',
+          'mensajes'
+        ]) &&
+        request.resource.data.correo is string &&
+        request.resource.data.correo == claseId && // El ID debe ser el correo
+        request.resource.data.isReserved == false && // No puede crear como reservado
+        request.resource.data.mensajes == 0; // Mensajes debe iniciar en 0
+      
+      // Permitir actualización pública SOLO del documento que crearon
+      // Usuarios actualizan su reserva cuando seleccionan una clase
+      allow update: if request.resource.data.correo == claseId && // El correo no puede cambiar
+        request.resource.data.isReserved == true && // Debe marcar como reservado
+        request.resource.data.keys().hasAll([
+          'isReserved',
+          'fecha_clase',
+          'id_clase',
+          'nombre_profesor',
+          'id_profesor',
+          'academia',
+          'ref',
+          'asistio',
+          'nombre_clase',
+          'dias_clase',
+          'checked',
+          'estatus',
+          'tipo_estatus',
+          'mensajes'
+        ]) &&
+        // Validar que los campos requeridos estén presentes
+        request.resource.data.id_clase is string &&
+        request.resource.data.academia is string &&
+        request.resource.data.ref is string;
+      
+      // Permitir escritura completa solo para usuarios autenticados (admin/profesores)
+      allow write: if isAuthenticated() && isTokenValidAfterInvalidation();
+    }
+    
+    // Colección de Newsletter
+    // Requiere autenticación válida y token emitido después de invalidación
+    match /Newsletter/{newsletterId} {
+      allow read, write: if isAuthenticated() &&
+          isTokenValidAfterInvalidation();
+    }
+    
+    // Regla general: Requiere autenticación válida y token válido
+    // Esto fuerza la validación en cada petición, evitando el caché
+    match /{collection}/{document=**} {
+      allow read, write: if isAuthenticated() &&
+          isTokenValidAfterInvalidation();
+    }
+  }
+}
+

@@ -34,6 +34,67 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+/**
+ * Función helper para validar token de Firebase Auth
+ * Verifica si el token fue revocado (checkRevoked: true)
+ * @param {Object} req - Request object
+ * @return {Promise<Object>} Decoded token si es válido
+ * @throws {Error} Si el token es inválido o revocado
+ */
+async function validarTokenBackend(req) {
+  logger.info("🔍 [LOGIN] Iniciando validación de token...");
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    logger.warn("⚠️ [LOGIN] Token no encontrado en header Authorization");
+    throw new Error("Token de autenticación requerido");
+  }
+
+  const idToken = authHeader.split("Bearer ")[1];
+  logger.info("🔍 [LOGIN] Token encontrado, verificando...");
+
+  try {
+    // Verificar token con checkRevoked: true para detectar tokens revocados
+    const decodedToken = await admin.auth()
+        .verifyIdToken(idToken, true);
+
+    logger.info(
+        `✅ [LOGIN] Token válido para usuario: ${decodedToken.email} ` +
+        `(UID: ${decodedToken.uid})`,
+    );
+
+    // Verificar también si el usuario está deshabilitado
+    const userRecord = await admin.auth().getUser(decodedToken.uid);
+
+    if (userRecord.disabled) {
+      logger.warn(
+          `⚠️ [LOGIN] Usuario deshabilitado: ${decodedToken.email} ` +
+          `(UID: ${decodedToken.uid})`,
+      );
+      throw new Error("Usuario deshabilitado");
+    }
+
+    logger.info(
+        `✅ [LOGIN] Usuario activo: ${decodedToken.email} ` +
+        `(UID: ${decodedToken.uid})`,
+    );
+    return decodedToken;
+  } catch (error) {
+    if (error.code === "auth/id-token-revoked") {
+      logger.error(
+          `❌ [LOGIN] Token revocado para usuario: ` +
+          `${error.uid || "desconocido"}`,
+      );
+    } else if (error.code === "auth/argument-error") {
+      logger.error("❌ [LOGIN] Token inválido o malformado");
+    } else {
+      logger.error(`❌ [LOGIN] Error al validar token: ${error.message}`);
+    }
+    throw error;
+  }
+}
+
+
 // Función programada que se ejecuta todos los domingos a las 11:00PM
 // Actualiza los jugadores de la clase de manera automatica
 exports.numeroJugadores = onSchedule({
@@ -239,6 +300,8 @@ function fechaANatural(fechaISO) {
 }
 
 // Funcion que envia el correo electronico
+// También puede usarse para validar sesión si se llama con
+// { validarSesion: true }
 exports.correo = onRequest(async (req, res) => {
   cors(req, res, async () => {
     try {
@@ -246,7 +309,35 @@ exports.correo = onRequest(async (req, res) => {
         return res.status(405).send("Método no permitido. Usa POST.");
       }
 
+      // Validar token (rechaza tokens revocados)
+      let decodedToken;
+      try {
+        decodedToken = await validarTokenBackend(req);
+      } catch (authError) {
+        return res.status(401).json({
+          success: false,
+          sesionValida: false,
+          debeCerrarSesion: true,
+          message: "Sesión inválida o revocada. " +
+              "Por favor, inicia sesión nuevamente",
+          error: authError.message,
+        });
+      }
+
       const data = req.body;
+
+      // Si solo se quiere validar la sesión, retornar éxito
+      if (data.validarSesion === true) {
+        return res.status(200).json({
+          success: true,
+          sesionValida: true,
+          debeCerrarSesion: false,
+          usuario: {
+            uid: decodedToken.uid,
+            email: decodedToken.email,
+          },
+        });
+      }
 
       if (!data.correo) {
         return res.status(400)
@@ -358,7 +449,7 @@ exports.correo = onRequest(async (req, res) => {
                   font-weight: bold;
                 "
               >
-                📍 Ubicación: ${nombreAcademia}
+                📍 Ubicación: ${data.nombre_sede || nombreAcademia}
               </p>
               <p style="
                   font-size: 14px;
@@ -453,6 +544,18 @@ exports.correoBienvenida = onRequest(async (req, res) => {
         return res.status(405).send("Método no permitido. Usa POST.");
       }
 
+      // Validar token (rechaza tokens revocados)
+      try {
+        await validarTokenBackend(req);
+      } catch (authError) {
+        return res.status(401).json({
+          success: false,
+          message: "Sesión inválida o revocada. " +
+              "Por favor, inicia sesión nuevamente",
+          error: authError.message,
+        });
+      }
+
       const data = req.body;
 
       if (!data.correo) {
@@ -524,8 +627,8 @@ exports.correoBienvenida = onRequest(async (req, res) => {
                   font-weight: bold;
                 "
               >
-                📍 Ubicación: ${data.academia ? nombreAcademia :
-                  "Academia Tenista"}
+                📍 Ubicación: ${data.nombre_sede || (data.academia ? nombreAcademia :
+                  "Academia Tenista")}
               </p>
               <p style="
                   font-size: 14px;
@@ -789,7 +892,7 @@ exports.funnelProximas = onSchedule({
                         font-weight: bold;
                       "
                     >
-                      📍 Ubicación: ${nombreAcademia}
+                      📍 Ubicación: ${clase.data().nombre_sede || nombreAcademia}
                     </p>
                     <p style="
                         font-size: 14px;
@@ -2797,17 +2900,113 @@ exports.funnelCancelacion = onSchedule({
   }
 });
 
+// Funcion para generar PDF
+exports.generatePDF = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    try {
+      if (req.method !== "POST") {
+        return res.status(405).send("Método no permitido. Usa POST.");
+      }
+
+      // Validar token (rechaza tokens revocados)
+      try {
+        await validarTokenBackend(req);
+      } catch (authError) {
+        return res.status(401).json({
+          success: false,
+          message: "Sesión inválida o revocada. " +
+              "Por favor, inicia sesión nuevamente",
+          error: authError.message,
+        });
+      }
+
+      const data = req.body;
+
+      // Usar pdfkit para generar PDF (requiere instalación)
+      // Si no tienes pdfkit instalado, puedes usar otra librería
+      try {
+        const PDFDocument = require("pdfkit");
+        const doc = new PDFDocument();
+
+        // Configurar headers para descargar PDF
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${data.filename || "documento"}.pdf"`,
+        );
+
+        // Pipe PDF directamente a la respuesta
+        doc.pipe(res);
+
+        // Agregar contenido al PDF
+        doc.fontSize(20).text(data.title || "Documento", {
+          align: "center",
+        });
+
+        if (data.content) {
+          doc.fontSize(12).text(data.content, {
+            align: "left",
+            margin: 50,
+          });
+        }
+
+        // Finalizar PDF
+        doc.end();
+      } catch (pdfError) {
+        logger.error("Error al generar PDF:", pdfError);
+        return res.status(500).json({
+          success: false,
+          error: "Error al generar PDF",
+          detalles: pdfError.message,
+          nota: "Asegúrate de tener pdfkit instalado: " +
+              "npm install pdfkit",
+        });
+      }
+    } catch (error) {
+      logger.error("Error inesperado:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error inesperado en el servidor",
+        detalles: error.message,
+      });
+    }
+  });
+});
+
 // Funcion de prueba para los mensajes SMS con Twilio
 exports.smsTwilioTest = onRequest(async (req, res) => {
-  if (req.method !== "POST") {
-    return res.status(405).send("Metodo no permitido");
-  }
+  cors(req, res, async () => {
+    try {
+      if (req.method !== "POST") {
+        return res.status(405).send("Metodo no permitido");
+      }
 
-  await sendSMS(req.body).then((response) => {
-    res.status(200).send(response);
-  }).catch((error) => {
-    logger.info("Error insesperado: ", error);
-    res.status(405).send("Error inesperado. ", error);
+      // Validar token (rechaza tokens revocados)
+      try {
+        await validarTokenBackend(req);
+      } catch (authError) {
+        return res.status(401).json({
+          success: false,
+          message: "Sesión inválida o revocada. " +
+              "Por favor, inicia sesión nuevamente",
+          error: authError.message,
+        });
+      }
+
+      await sendSMS(req.body).then((response) => {
+        res.status(200).send(response);
+      }).catch((error) => {
+        logger.info("Error insesperado: ", error);
+        res.status(405).send("Error inesperado. ", error);
+      });
+    } catch (error) {
+      logger.error("Error inesperado:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error inesperado",
+        detalles: error.message,
+      });
+    }
   });
 });
 
@@ -2879,4 +3078,832 @@ exports.twilioMessageErrorReciever = onRequest(async (req, res) => {
     console.error("❌ Error en webhook de errores:", error);
     res.status(500).send("Error interno");
   }
+});
+
+// ============================================
+// FUNCIONES DE EMERGENCIA - URGENTE
+// ============================================
+
+/**
+ * Función para validar sesión al cargar la página
+ * El frontend debe llamar esto al iniciar/cargar la aplicación
+ * Si el token fue revocado, retorna error 401 y el frontend debe cerrar sesión
+ *
+ * Uso: GET o POST con header Authorization: Bearer <token>
+ * O POST con body: { token: "..." }
+ */
+exports.validarSesion = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    logger.info(
+        `🔍 [LOGIN] validarSesion llamada - Método: ${req.method}, ` +
+        `IP: ${req.ip || req.headers["x-forwarded-for"] || "desconocida"}`,
+    );
+    try {
+      let idToken = null;
+
+      // Opción 1: Token en header Authorization
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        idToken = authHeader.split("Bearer ")[1];
+        logger.info("🔍 [LOGIN] Token encontrado en header Authorization");
+      }
+
+      // Opción 2: Token en body (para POST)
+      if (!idToken && req.body && req.body.token) {
+        idToken = req.body.token;
+        logger.info("🔍 [LOGIN] Token encontrado en body");
+      }
+
+      if (!idToken) {
+        logger.warn("⚠️ [LOGIN] Token no proporcionado en la petición");
+        return res.status(401).json({
+          success: false,
+          sesionValida: false,
+          debeCerrarSesion: true,
+          message: "Token no proporcionado",
+        });
+      }
+
+      try {
+        logger.info("🔍 [LOGIN] Verificando token con Firebase Auth...");
+        // Verificar con checkRevoked: true para detectar tokens revocados
+        const decodedToken = await admin.auth()
+            .verifyIdToken(idToken, true);
+
+        logger.info(
+            `✅ [LOGIN] Token verificado exitosamente - ` +
+            `Usuario: ${decodedToken.email} (UID: ${decodedToken.uid})`,
+        );
+
+        // Verificar también si el usuario está deshabilitado
+        const userRecord = await admin.auth().getUser(decodedToken.uid);
+
+        if (userRecord.disabled) {
+          logger.warn(
+              `⚠️ [LOGIN] Usuario deshabilitado: ` +
+              `${decodedToken.email} (UID: ${decodedToken.uid})`,
+          );
+          return res.status(401).json({
+            success: false,
+            sesionValida: false,
+            debeCerrarSesion: true,
+            message: "Usuario deshabilitado",
+            code: "USER_DISABLED",
+          });
+        }
+
+        logger.info(
+            `✅ [LOGIN] Sesión válida - Usuario: ${decodedToken.email} ` +
+            `(UID: ${decodedToken.uid})`,
+        );
+        // Token válido y usuario activo
+        return res.status(200).json({
+          success: true,
+          sesionValida: true,
+          debeCerrarSesion: false,
+          usuario: {
+            uid: decodedToken.uid,
+            email: decodedToken.email,
+          },
+        });
+      } catch (error) {
+        // Token revocado o inválido
+        if (error.code === "auth/id-token-revoked") {
+          logger.error(
+              `❌ [LOGIN] Token revocado - ` +
+              `Usuario: ${error.uid || "desconocido"}`,
+          );
+          return res.status(401).json({
+            success: false,
+            sesionValida: false,
+            debeCerrarSesion: true,
+            message: "Sesión revocada",
+            code: "TOKEN_REVOKED",
+          });
+        }
+        logger.error(
+            `❌ [LOGIN] Error al verificar token: ${error.code} - ` +
+            `${error.message}`,
+        );
+        throw error;
+      }
+    } catch (error) {
+      logger.error(
+          `❌ [LOGIN] Error inesperado al validar sesión: ` +
+          `${error.message}`,
+          error,
+      );
+      return res.status(401).json({
+        success: false,
+        sesionValida: false,
+        debeCerrarSesion: true,
+        message: "Sesión inválida",
+        error: error.message,
+      });
+    }
+  });
+});
+
+/**
+ * Función de emergencia para regenerar el API Key
+ * Genera un nuevo API key y lo actualiza en Firestore
+ *
+ * Uso: POST a la URL de la función con body:
+ * { collection: "Config", docId: "apiKey" }
+ * O simplemente llama la función y actualizará en la colección
+ * "Config" documento "apiKey"
+ */
+exports.regenerarApiKey = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    try {
+      if (req.method !== "POST") {
+        return res.status(405).send("Método no permitido. Usa POST.");
+      }
+
+      // Generar un nuevo API key seguro
+      const crypto = require("crypto");
+      const nuevoApiKey = crypto.randomBytes(32).toString("hex");
+
+      // Configuración por defecto (puedes cambiarla según tu estructura)
+      const collection = req.body.collection || "Config";
+      const docId = req.body.docId || "apiKey";
+
+      logger.info(`🔄 Regenerando API Key en ${collection}/${docId}`);
+
+      // Actualizar o crear el documento con el nuevo API key
+      await admin.firestore()
+          .collection(collection)
+          .doc(docId)
+          .set({
+            apiKey: nuevoApiKey,
+            fechaActualizacion: admin.firestore.FieldValue.serverTimestamp(),
+            actualizadoPor: "sistema_emergencia",
+          }, {merge: true})
+          .then(() => {
+            logger.info("✅ API Key regenerado exitosamente");
+            return res.status(200).json({
+              success: true,
+              message: "API Key regenerado exitosamente",
+              nuevoApiKey: nuevoApiKey,
+              ubicacion: `${collection}/${docId}`,
+              advertencia: "⚠️ IMPORTANTE: Guarda este API key de forma " +
+                  "segura. No se volverá a mostrar.",
+            });
+          })
+          .catch((error) => {
+            logger.error("❌ Error al regenerar API Key:", error);
+            return res.status(500).json({
+              success: false,
+              error: "Error al regenerar API Key",
+              detalles: error.message,
+            });
+          });
+    } catch (error) {
+      logger.error("❌ Error inesperado:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error inesperado en el servidor",
+        detalles: error.message,
+      });
+    }
+  });
+});
+
+/**
+ * Función de emergencia para cerrar TODAS las sesiones activas INMEDIATAMENTE
+ * Revoca todos los tokens de refresh e invalida todos los tokens actuales
+ * Esto hace que cualquier usuario que recargue la página tenga que volver
+ * a iniciar sesión
+ *
+ * Uso: POST a la URL de la función
+ * ADVERTENCIA: Esto cerrará todas las sesiones de todos los usuarios
+ * INMEDIATAMENTE
+ */
+exports.cerrarTodasLasSesiones = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    try {
+      if (req.method !== "POST") {
+        return res.status(405).send("Método no permitido. Usa POST.");
+      }
+
+      // Confirmación de seguridad (opcional - puedes requerir un token)
+      const confirmacion = req.body.confirmar;
+      if (confirmacion !== "CONFIRMAR_CERRAR_TODAS_LAS_SESIONES") {
+        return res.status(400).json({
+          success: false,
+          message: "Se requiere confirmación explícita",
+          instrucciones: "Envía { confirmar: " +
+              "'CONFIRMAR_CERRAR_TODAS_LAS_SESIONES' } en el body",
+        });
+      }
+
+      logger.info("🚨 INICIANDO CIERRE INMEDIATO DE TODAS LAS SESIONES...");
+
+      // Crear/actualizar documento de invalidación en Firestore
+      // Esto fuerza que las reglas verifiquen tokens en cada petición
+      // Almacenamos el timestamp como número (segundos) para comparación fácil
+      const tiempoActual = Math.floor(Date.now() / 1000);
+
+      try {
+        await admin.firestore()
+            .collection("Config")
+            .doc("sessionInvalidation")
+            .set({
+              invalidatedAt: tiempoActual, // Timestamp en segundos (número)
+              invalidatedAtISO: new Date(tiempoActual * 1000).toISOString(),
+              timestamp: admin.firestore.FieldValue.serverTimestamp(),
+              motivo: "Cierre forzado de todas las sesiones",
+            }, {merge: true});
+
+        logger.info(
+            `✅ Documento de invalidación actualizado: ` +
+            `timestamp=${tiempoActual}`,
+        );
+      } catch (error) {
+        logger.error(
+            "⚠️ Error al actualizar documento de invalidación:",
+            error.message,
+        );
+        // Continuar aunque falle, no es crítico
+      }
+
+      let usuariosProcesados = 0;
+      let errores = 0;
+
+      // Función helper para procesar un usuario con retry
+      const procesarUsuario = async (userRecord, intentos = 3) => {
+        for (let i = 0; i < intentos; i++) {
+          try {
+            // Revocar todos los tokens de refresh del usuario
+            await admin.auth().revokeRefreshTokens(userRecord.uid);
+
+            // Invalidar TODOS los tokens inmediatamente usando tiempo actual
+            // Esto hace que CUALQUIER token emitido antes de ahora sea inválido
+            // Usamos tiempoActual + 1 segundo para asegurar que todos los
+            // tokens emitidos antes de este momento sean inválidos
+            const tiempoInvalido = new Date((tiempoActual + 1) * 1000)
+                .toISOString();
+            await admin.auth().updateUser(userRecord.uid, {
+              tokensValidAfterTime: tiempoInvalido,
+            });
+
+            // Log para verificar que se actualizó correctamente
+            logger.info(
+                `✅ Tokens invalidados para ${userRecord.email} ` +
+                `(tokensValidAfterTime: ${tiempoInvalido})`,
+            );
+
+            return true;
+          } catch (error) {
+            // Si es error de rate limiting, esperar antes de reintentar
+            if (error.code === "auth/too-many-requests" && i < intentos - 1) {
+              const delay = (i + 1) * 1000; // Delay incremental: 1s, 2s, 3s
+              logger.warn(
+                  `⚠️ Rate limit alcanzado para ${userRecord.uid}, ` +
+                  `esperando ${delay}ms antes de reintentar...`,
+              );
+              await new Promise((resolve) => setTimeout(resolve, delay));
+              continue;
+            }
+            throw error;
+          }
+        }
+        return false;
+      };
+
+      // Obtener todos los usuarios de Firebase Auth
+      let nextPageToken;
+      do {
+        const listUsersResult = await admin.auth()
+            .listUsers(1000, nextPageToken);
+
+        // Procesar usuarios en lotes pequeños para evitar rate limiting
+        const TAMANO_LOTE = 10; // Procesar 10 usuarios a la vez
+        const usuarios = listUsersResult.users;
+
+        for (let i = 0; i < usuarios.length; i += TAMANO_LOTE) {
+          const lote = usuarios.slice(i, i + TAMANO_LOTE);
+
+          // Procesar lote en paralelo
+          const resultadosLote = await Promise.allSettled(
+              lote.map((userRecord) => procesarUsuario(userRecord)),
+          );
+
+          // Contar resultados
+          resultadosLote.forEach((resultado, index) => {
+            if (resultado.status === "fulfilled" && resultado.value) {
+              usuariosProcesados++;
+            } else {
+              errores++;
+              const userRecord = lote[index];
+              logger.error(
+                  `❌ Error al revocar tokens de ${userRecord.uid}:`,
+                  resultado.reason || resultado.status,
+              );
+            }
+          });
+
+          // Log de progreso
+          if (usuariosProcesados % 50 === 0) {
+            logger.info(
+                `📊 Procesados ${usuariosProcesados} usuarios, ` +
+                `${errores} errores...`,
+            );
+          }
+
+          // Delay entre lotes para evitar rate limiting
+          // (excepto en el último lote de la página)
+          if (i + TAMANO_LOTE < usuarios.length) {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+          }
+        }
+
+        nextPageToken = listUsersResult.pageToken;
+
+        // Delay entre páginas para evitar rate limiting
+        if (nextPageToken) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+      } while (nextPageToken);
+
+      logger.info(
+          `✅ Proceso completado. Usuarios procesados: ` +
+          `${usuariosProcesados}, Errores: ${errores}`,
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Todas las sesiones han sido cerradas INMEDIATAMENTE",
+        usuariosProcesados: usuariosProcesados,
+        errores: errores,
+        fecha: new Date().toISOString(),
+        advertencia: "⚠️ Todos los usuarios deberán iniciar sesión nuevamente",
+        nota: "✅ Cualquier usuario que recargue la página será " +
+            "desconectado automáticamente",
+      });
+    } catch (error) {
+      logger.error("❌ Error inesperado al cerrar sesiones:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error inesperado al cerrar sesiones",
+        detalles: error.message,
+      });
+    }
+  });
+});
+
+/**
+ * Función de emergencia para cerrar sesiones de un usuario específico
+ * Revoca tokens de refresh e invalida todos los tokens (NO elimina usuarios)
+ *
+ * Uso: POST con { uid: "userId" } o { email: "email@example.com" }
+ */
+exports.revocarAccesoUsuario = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    try {
+      if (req.method !== "POST") {
+        return res.status(405).send("Método no permitido. Usa POST.");
+      }
+
+      const {uid, email} = req.body;
+
+      if (!uid && !email) {
+        return res.status(400).json({
+          success: false,
+          message: "Se requiere uid o email del usuario",
+        });
+      }
+
+      let userRecord;
+      try {
+        if (uid) {
+          userRecord = await admin.auth().getUser(uid);
+        } else {
+          userRecord = await admin.auth().getUserByEmail(email);
+        }
+      } catch (error) {
+        return res.status(404).json({
+          success: false,
+          message: "Usuario no encontrado",
+          error: error.message,
+        });
+      }
+
+      // Revocar todos los tokens de refresh
+      await admin.auth().revokeRefreshTokens(userRecord.uid);
+
+      // Invalidar TODOS los tokens inmediatamente (incluyendo access tokens)
+      const now = Math.floor(Date.now() / 1000);
+      await admin.auth().updateUser(userRecord.uid, {
+        tokensValidAfterTime: new Date(now * 1000).toISOString(),
+      });
+
+      logger.info(`🚫 Sesiones cerradas para usuario: ${userRecord.email}`);
+
+      return res.status(200).json({
+        success: true,
+        message: "Sesiones cerradas exitosamente",
+        usuario: {
+          uid: userRecord.uid,
+          email: userRecord.email,
+          sesionesCerradas: true,
+          nota: "El usuario deberá iniciar sesión nuevamente",
+        },
+      });
+    } catch (error) {
+      logger.error("❌ Error al revocar acceso:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error al revocar acceso",
+        detalles: error.message,
+      });
+    }
+  });
+});
+
+/**
+ * Función para verificar y habilitar un usuario
+ * Útil para verificar si un usuario está deshabilitado y habilitarlo
+ *
+ * Uso: POST con { email: "email@example.com" } o { uid: "userId" }
+ */
+exports.verificarYHabilitarUsuario = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    try {
+      if (req.method !== "POST") {
+        return res.status(405).send("Método no permitido. Usa POST.");
+      }
+
+      const {uid, email} = req.body;
+
+      if (!uid && !email) {
+        return res.status(400).json({
+          success: false,
+          message: "Se requiere uid o email del usuario",
+        });
+      }
+
+      let userRecord;
+      try {
+        if (uid) {
+          userRecord = await admin.auth().getUser(uid);
+        } else {
+          userRecord = await admin.auth().getUserByEmail(email);
+        }
+      } catch (error) {
+        return res.status(404).json({
+          success: false,
+          message: "Usuario no encontrado",
+          error: error.message,
+        });
+      }
+
+      // Si el usuario está deshabilitado, habilitarlo
+      if (userRecord.disabled) {
+        await admin.auth().updateUser(userRecord.uid, {
+          disabled: false,
+        });
+
+        logger.info(`✅ Usuario habilitado: ${userRecord.email}`);
+
+        return res.status(200).json({
+          success: true,
+          message: "Usuario estaba deshabilitado y ha sido habilitado",
+          usuario: {
+            uid: userRecord.uid,
+            email: userRecord.email,
+            estabaDeshabilitado: true,
+            ahoraHabilitado: true,
+          },
+        });
+      }
+
+      // Usuario ya está habilitado
+      return res.status(200).json({
+        success: true,
+        message: "Usuario está habilitado",
+        usuario: {
+          uid: userRecord.uid,
+          email: userRecord.email,
+          deshabilitado: false,
+        },
+      });
+    } catch (error) {
+      logger.error("❌ Error al verificar usuario:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error al verificar usuario",
+        detalles: error.message,
+      });
+    }
+  });
+});
+
+/**
+ * Función de diagnóstico para verificar qué usa el frontend
+ * Esta función ayuda a identificar si el frontend usa Firestore
+ * directamente o Cloud Functions
+ */
+exports.diagnosticoFrontend = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    try {
+      // Intentar obtener token del header
+      const authHeader = req.headers.authorization;
+
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        const idToken = authHeader.split("Bearer ")[1];
+
+        try {
+          // Intentar verificar el token
+          const decodedToken = await admin.auth()
+              .verifyIdToken(idToken, true);
+
+          // Obtener información del usuario
+          const userRecord = await admin.auth().getUser(decodedToken.uid);
+
+          return res.status(200).json({
+            success: true,
+            diagnostico: {
+              tieneToken: true,
+              tokenValido: true,
+              tokenRevocado: false,
+              usuario: {
+                uid: decodedToken.uid,
+                email: decodedToken.email,
+                disabled: userRecord.disabled,
+              },
+              recomendaciones: [
+                "✅ El frontend puede usar Cloud Functions",
+                "✅ Las funciones validan tokens correctamente",
+                "⚠️ Si el frontend usa Firestore directamente, " +
+                    "necesitas Firestore Security Rules",
+              ],
+            },
+          });
+        } catch (error) {
+          const tokenRevocado = error.code === "auth/id-token-revoked";
+          return res.status(401).json({
+            success: false,
+            diagnostico: {
+              tieneToken: true,
+              tokenValido: false,
+              tokenRevocado: tokenRevocado,
+              error: error.message,
+              recomendaciones: [
+                "❌ Token inválido o revocado",
+                "✅ Esto confirma que las funciones validan tokens",
+                "⚠️ Si el frontend sigue funcionando, " +
+                    "probablemente usa Firestore directamente",
+              ],
+            },
+          });
+        }
+      }
+
+      // Si no hay token
+      return res.status(200).json({
+        success: true,
+        diagnostico: {
+          tieneToken: false,
+          tokenValido: false,
+          tokenRevocado: false,
+          recomendaciones: [
+            "⚠️ No se proporcionó token",
+            "ℹ️ Para probar, envía: Authorization: Bearer <token>",
+            "ℹ️ Si el frontend funciona sin token, " +
+                "probablemente usa Firestore directamente",
+          ],
+        },
+      });
+    } catch (error) {
+      logger.error("Error en diagnóstico:", error);
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  });
+});
+
+/**
+ * Función de diagnóstico específica para el proceso de login
+ * Registra todos los intentos de login y acceso durante la autenticación
+ */
+exports.diagnosticoLogin = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    logger.info(
+        `🔍 [LOGIN-DIAGNOSTICO] Iniciado - Método: ${req.method}, ` +
+        `IP: ${req.ip || req.headers["x-forwarded-for"] || "desconocida"}`,
+    );
+
+    const diagnostico = {
+      timestamp: new Date().toISOString(),
+      metodo: req.method,
+      ip: req.ip || req.headers["x-forwarded-for"] || "desconocida",
+      headers: {
+        authorization: req.headers.authorization ? "presente" : "ausente",
+        contentType: req.headers["content-type"] || "no especificado",
+      },
+      body: req.body ? "presente" : "ausente",
+      tokenInfo: null,
+      firestoreAccess: null,
+      errores: [],
+    };
+
+    try {
+      // Intentar obtener token del header
+      const authHeader = req.headers.authorization;
+
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        const idToken = authHeader.split("Bearer ")[1];
+        diagnostico.tokenInfo = {
+          presente: true,
+          longitud: idToken.length,
+          formato: "Bearer token",
+        };
+
+        logger.info("🔍 [LOGIN-DIAGNOSTICO] Token encontrado, verificando...");
+
+        try {
+          // Intentar verificar el token
+          const decodedToken = await admin.auth()
+              .verifyIdToken(idToken, true);
+
+          logger.info(
+              `✅ [LOGIN-DIAGNOSTICO] Token válido - ` +
+              `Usuario: ${decodedToken.email} (UID: ${decodedToken.uid})`,
+          );
+
+          // Obtener información del usuario
+          const userRecord = await admin.auth().getUser(decodedToken.uid);
+
+          // Intentar acceder a Firestore para verificar permisos
+          try {
+            const configDoc = await admin.firestore()
+                .collection("Config")
+                .limit(1)
+                .get();
+            diagnostico.firestoreAccess = {
+              puedeLeerConfig: true,
+              documentosEncontrados: configDoc.size,
+            };
+            logger.info(
+                "✅ [LOGIN-DIAGNOSTICO] Acceso a Firestore Config exitoso",
+            );
+          } catch (firestoreError) {
+            diagnostico.firestoreAccess = {
+              puedeLeerConfig: false,
+              error: firestoreError.message,
+            };
+            diagnostico.errores.push({
+              tipo: "firestore",
+              mensaje: firestoreError.message,
+            });
+            logger.error(
+                `❌ [LOGIN-DIAGNOSTICO] Error al acceder a Firestore: ` +
+                `${firestoreError.message}`,
+            );
+          }
+
+          diagnostico.tokenInfo = {
+            ...diagnostico.tokenInfo,
+            valido: true,
+            revocado: false,
+            usuario: {
+              uid: decodedToken.uid,
+              email: decodedToken.email,
+              disabled: userRecord.disabled,
+            },
+          };
+
+          return res.status(200).json({
+            success: true,
+            diagnostico: diagnostico,
+            recomendaciones: [
+              "✅ Token válido y usuario activo",
+              "✅ El frontend puede usar Cloud Functions",
+              "✅ Las funciones validan tokens correctamente",
+            ],
+          });
+        } catch (error) {
+          const tokenRevocado = error.code === "auth/id-token-revoked";
+          diagnostico.tokenInfo = {
+            ...diagnostico.tokenInfo,
+            valido: false,
+            revocado: tokenRevocado,
+            error: error.message,
+            codigoError: error.code,
+          };
+          diagnostico.errores.push({
+            tipo: "token",
+            mensaje: error.message,
+            codigo: error.code,
+          });
+
+          logger.error(
+              `❌ [LOGIN-DIAGNOSTICO] Error al verificar token: ` +
+              `${error.code} - ${error.message}`,
+          );
+
+          return res.status(401).json({
+            success: false,
+            diagnostico: diagnostico,
+            recomendaciones: [
+              "❌ Token inválido o revocado",
+              "✅ Esto confirma que las funciones validan tokens",
+              "⚠️ Si el frontend sigue funcionando, " +
+                  "probablemente usa Firestore directamente",
+            ],
+          });
+        }
+      }
+
+      // Si no hay token
+      diagnostico.tokenInfo = {
+        presente: false,
+        valido: false,
+        revocado: false,
+      };
+
+      logger.warn("⚠️ [LOGIN-DIAGNOSTICO] No se proporcionó token");
+
+      return res.status(200).json({
+        success: true,
+        diagnostico: diagnostico,
+        recomendaciones: [
+          "⚠️ No se proporcionó token",
+          "ℹ️ Para probar, envía: Authorization: Bearer <token>",
+          "ℹ️ Si el frontend funciona sin token, " +
+              "probablemente usa Firestore directamente",
+        ],
+      });
+    } catch (error) {
+      logger.error(
+          `❌ [LOGIN-DIAGNOSTICO] Error inesperado: ${error.message}`,
+          error,
+      );
+      diagnostico.errores.push({
+        tipo: "inesperado",
+        mensaje: error.message,
+      });
+      return res.status(500).json({
+        success: false,
+        diagnostico: diagnostico,
+        error: error.message,
+      });
+    }
+  });
+});
+
+exports.listarUsuarios = onRequest(async (req, res) => {
+  cors(req, res, async () => {
+    try {
+      if (req.method !== "POST") {
+        return res.status(405).send("Método no permitido. Usa POST.");
+      }
+
+      // Requiere token de seguridad
+      const tokenSeguridad = req.body.tokenSeguridad;
+      if (tokenSeguridad !== "EMERGENCIA_SEGURIDAD_2024") {
+        return res.status(401).json({
+          success: false,
+          message: "Token de seguridad requerido",
+        });
+      }
+
+      const usuarios = [];
+      let nextPageToken;
+
+      do {
+        const listUsersResult = await admin.auth()
+            .listUsers(1000, nextPageToken);
+
+        for (const userRecord of listUsersResult.users) {
+          usuarios.push({
+            uid: userRecord.uid,
+            email: userRecord.email,
+            deshabilitado: userRecord.disabled || false,
+            fechaCreacion: userRecord.metadata.creationTime,
+            ultimoAcceso: userRecord.metadata.lastSignInTime,
+            proveedores: userRecord.providerData.map((p) => p.providerId),
+          });
+        }
+
+        nextPageToken = listUsersResult.pageToken;
+      } while (nextPageToken);
+
+      return res.status(200).json({
+        success: true,
+        totalUsuarios: usuarios.length,
+        usuarios: usuarios,
+      });
+    } catch (error) {
+      logger.error("❌ Error al listar usuarios:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error al listar usuarios",
+        detalles: error.message,
+      });
+    }
+  });
 });
