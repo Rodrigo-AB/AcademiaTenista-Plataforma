@@ -47,6 +47,10 @@ const NavAcademies = (props) => {
         props.navigation.navigate("addacademy")
     }
 
+    const onHandleAddSede = () => {
+        props.navigation.navigate("addsede")
+    }
+
     const onHandleAcademy = (id) => {
         console.log(id)
     }
@@ -109,6 +113,16 @@ const NavAcademies = (props) => {
                     justifyContent: "center"
                 }} onPress={onHandleAddAcademy}>
                     <FontAwesome6 name="add" size={50} color="black" />
+                </TouchableOpacity>
+                <TouchableOpacity style={{
+                    marginTop: 15,
+                    paddingVertical: 10,
+                    paddingHorizontal: 20,
+                    borderRadius: 10,
+                    borderWidth: 2,
+                    borderColor: "black"
+                }} onPress={onHandleAddSede}>
+                    <Text style={{fontFamily: "Panton_BlackCaps", fontSize: 14}}>+ AGREGAR SEDE</Text>
                 </TouchableOpacity>
             </View>
 

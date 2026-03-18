@@ -11,6 +11,7 @@ const Stack = createNativeStackNavigator()
 import Splash from "./src/navigation/splash"
 import Main from "./src/navigation/main"
 import AddAcademy from "./src/screens/addacademy"
+import AddSede from "./src/screens/addsede"
 import ClasesMuestra from "./src/screens/clasesmuestra"
 
 export default function App(){
@@ -22,6 +23,7 @@ export default function App(){
             <Stack.Screen name="splash" component={Splash} options={{headerShown: false}} />
             <Stack.Screen name="main" component={Main} options={{headerShown: false}} />
             <Stack.Screen name="addacademy" component={AddAcademy} options={{headerShown: false}} />
+            <Stack.Screen name="addsede" component={AddSede} options={{headerShown: false}} />
             <Stack.Screen name="clasesmuestra" component={ClasesMuestra} options={{headerShown: false}} />
           </Stack.Navigator>
       </NativeBaseProvider>

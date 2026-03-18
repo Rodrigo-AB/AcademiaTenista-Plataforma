@@ -38,7 +38,9 @@ const AddAcademy = (props) => {
         administrador: null,
         clave: generateKey(),
         numero_academia: null,
-        direccion_academia: ""
+        direccion_academia: "",
+        latitud_sede: "",
+        longitud_sede: ""
     })
 
     const validateForm = (data) => {
@@ -80,7 +82,27 @@ const AddAcademy = (props) => {
                 await addDoc(suscripcionesRef, {
                    nombre_suscripcion: "Mensualidad",
                    fecha_pago: -2,
-                   dia_pago: 10 
+                   dia_pago: 10
+                })
+
+                // Crear sede default automaticamente
+                const lat = parseFloat(data.latitud_sede)
+                const lng = parseFloat(data.longitud_sede)
+                const coordenadas = (!isNaN(lat) && !isNaN(lng)) ? { lat, lng } : null
+
+                const sedesRef = collection(db, "Academias", data.administrador, "Sedes")
+                await addDoc(sedesRef, {
+                    nombre_sede: data.nombre_academia,
+                    direccion_sede: data.direccion_academia,
+                    telefono_sede: data.numero_academia,
+                    activa_clases_muestra: true,
+                    activa: true,
+                    es_default: true,
+                    numero_canchas: 0,
+                    horarios_operacion: [],
+                    coordenadas: coordenadas,
+                    logo_url: "",
+                    creado_en: new Date()
                 })
 
                 setLoading(false)
@@ -154,6 +176,14 @@ const AddAcademy = (props) => {
                 <View style={styles.contInput}>
                     <Text style={styles.subtitle}>Direccion del centro:</Text>
                     <Input style={styles.input} maxLength={200} value={data.direccion_academia} onChangeText={v => { setData({...data, direccion_academia: v}) }} />
+                </View>
+                <View style={styles.contInput}>
+                    <Text style={styles.subtitle}>Latitud sede (opcional): </Text>
+                    <Input style={styles.input} keyboardType={"numeric"} placeholder="Ej: 20.67194" value={data.latitud_sede} onChangeText={v => { setData({...data, latitud_sede: v}) }} />
+                </View>
+                <View style={styles.contInput}>
+                    <Text style={styles.subtitle}>Longitud sede (opcional): </Text>
+                    <Input style={styles.input} keyboardType={"numeric"} placeholder="Ej: -103.33813" value={data.longitud_sede} onChangeText={v => { setData({...data, longitud_sede: v}) }} />
                 </View>
                 <View style={styles.contInput}>
                     <Text style={styles.subtitle}>Clave de seguridad: </Text>
