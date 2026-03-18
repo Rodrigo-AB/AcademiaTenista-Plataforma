@@ -3,10 +3,11 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
-# Configura los datos del correo
-EMAIL = "REMOVED_EMAIL"
-PASSWORD = "REMOVED"  # Usa una contraseña de aplicación si usas Gmail
-DESTINATARIO = "REMOVED_EMAIL"
+# Configura los datos del correo via variables de entorno
+import os
+EMAIL = os.environ.get("EMAIL", "")
+PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
+DESTINATARIO = os.environ.get("DESTINATARIO", "")
 
 hora = 1
 

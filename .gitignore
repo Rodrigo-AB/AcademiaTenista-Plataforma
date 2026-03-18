@@ -1,0 +1,11 @@
+# Firebase service account key - NEVER commit
+key.json
+*serviceAccount*.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
