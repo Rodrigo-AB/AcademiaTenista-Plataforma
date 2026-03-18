@@ -9,30 +9,36 @@
 
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
-const admin = require("firebase-admin");
 const {onRequest} = require("firebase-functions/v2/https");
 const nodemailer = require("nodemailer");
 const cors = require("cors")({origin: true});
 
-const accountSid = "REMOVED_TWILIO_SID";
-const authToken = "REMOVED_TWILIO_TOKEN";
-const twilioPhone = "REMOVED_TWILIO_PHONE";
-const client = require("twilio")(accountSid, authToken);
+// Firebase Admin y secretos desde config module
+const {
+  admin,
+  TWILIO_SID,
+  TWILIO_AUTH_TOKEN,
+  TWILIO_PHONE,
+  GMAIL_USER,
+  GMAIL_PASS,
+} = require("./config");
 
-// Inicializar Firebase Admin si no está inicializado
-if (!admin.apps.length) {
-  admin.initializeApp();
+// Lazy helpers: defineSecret values solo disponibles dentro de handlers
+function getTransporter() {
+  return nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: {
+      user: GMAIL_USER.value(),
+      pass: GMAIL_PASS.value(),
+    },
+  });
 }
 
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465, // o usa 587 si prefieres STARTTLS
-  secure: true, // true para 465, false para 587
-  auth: {
-    user: "REMOVED_GMAIL_USER",
-    pass: "REMOVED_GMAIL_PASS",
-  },
-});
+function getTwilioClient() {
+  return require("twilio")(TWILIO_SID.value(), TWILIO_AUTH_TOKEN.value());
+}
 
 /**
  * Función helper para validar token de Firebase Auth
@@ -302,7 +308,7 @@ function fechaANatural(fechaISO) {
 // Funcion que envia el correo electronico
 // También puede usarse para validar sesión si se llama con
 // { validarSesion: true }
-exports.correo = onRequest(async (req, res) => {
+exports.correo = onRequest({secrets: [GMAIL_USER, GMAIL_PASS]}, async (req, res) => {
   cors(req, res, async () => {
     try {
       if (req.method !== "POST") {
@@ -361,7 +367,7 @@ exports.correo = onRequest(async (req, res) => {
       }
 
       const mailOptions = {
-        from: "Tenista <REMOVED_GMAIL_USER>",
+        from: `Tenista <${GMAIL_USER.value()}>`,
         to: data.correo,
         subject: "CLASE MUESTRA",
         html: `
@@ -520,7 +526,7 @@ exports.correo = onRequest(async (req, res) => {
         `,
       };
 
-      await transporter.sendMail(mailOptions)
+      await getTransporter().sendMail(mailOptions)
           .then((success) => {
             logger.info("Correo enviado:", success.response);
             return res.status(200).send("Correo enviado con éxito");
@@ -537,7 +543,7 @@ exports.correo = onRequest(async (req, res) => {
 });
 
 // Funcion que envia el correo electronico de bienvenida, junto con los terminos
-exports.correoBienvenida = onRequest(async (req, res) => {
+exports.correoBienvenida = onRequest({secrets: [GMAIL_USER, GMAIL_PASS]}, async (req, res) => {
   cors(req, res, async () => {
     try {
       if (req.method !== "POST") {
@@ -582,7 +588,7 @@ exports.correoBienvenida = onRequest(async (req, res) => {
       }
 
       const mailOptions = {
-        from: "Tenista <REMOVED_GMAIL_USER>",
+        from: `Tenista <${GMAIL_USER.value()}>`,
         to: data.correo,
         subject: "BIENVENIDA",
         html: `
@@ -701,7 +707,7 @@ exports.correoBienvenida = onRequest(async (req, res) => {
         `,
       };
 
-      await transporter.sendMail(mailOptions)
+      await getTransporter().sendMail(mailOptions)
           .then((success) => {
             logger.info("Correo enviado:", success.response);
             return res.status(200).send("Correo enviado con éxito");
@@ -787,6 +793,7 @@ function getCurrentDate() {
 exports.funnelProximas = onSchedule({
   schedule: "0 21 * * *",
   timeZone: "America/Mexico_City",
+  secrets: [GMAIL_USER, GMAIL_PASS],
 }, async (event) => {
   // Primero vamos a obtener las clases que estan agendadas
   // para mandarles un mensaje en caso de que falte un dia para su clase
@@ -828,7 +835,7 @@ exports.funnelProximas = onSchedule({
             logger.info(clase.id, clase.data().fecha_clase, dias);
 
             const mailOptions = {
-              from: "Tenista <REMOVED_GMAIL_USER>",
+              from: `Tenista <${GMAIL_USER.value()}>`,
               to: clase.data().correo,
               subject: "CLASE MUESTRA",
               html: `
@@ -937,7 +944,7 @@ exports.funnelProximas = onSchedule({
               `,
             };
 
-            await transporter.sendMail(mailOptions)
+            await getTransporter().sendMail(mailOptions)
                 .then((success) => {
                   logger.info("CORREO ENVIADO:", success.response);
 
@@ -964,6 +971,7 @@ exports.funnelProximas = onSchedule({
 exports.funnelNoAsistidas = onSchedule({
   schedule: "0 22 * * *",
   timeZone: "America/Mexico_City",
+  secrets: [GMAIL_USER, GMAIL_PASS],
 }, async (event) => {
   // Primero vamos a obtener las clases que estan agendadas
   // para mandarles un mensaje en caso de que falte un dia para su clase
@@ -986,7 +994,7 @@ exports.funnelNoAsistidas = onSchedule({
 
         if (dias === 1) {
           const mailOptions = {
-            from: "Tenista <REMOVED_GMAIL_USER>",
+            from: `Tenista <${GMAIL_USER.value()}>`,
             to: clase.data().correo,
             subject: "CLASE MUESTRA",
             html: `
@@ -1067,7 +1075,7 @@ exports.funnelNoAsistidas = onSchedule({
             `,
           };
           // Mandamos el primer mensaje de recordatorio
-          await transporter.sendMail(mailOptions)
+          await getTransporter().sendMail(mailOptions)
               .then((success) => {
                 logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -1084,7 +1092,7 @@ exports.funnelNoAsistidas = onSchedule({
               });
         } else if (dias === 5) {
           const mailOptions = {
-            from: "Tenista <REMOVED_GMAIL_USER>",
+            from: `Tenista <${GMAIL_USER.value()}>`,
             to: clase.data().correo,
             subject: "CLASE MUESTRA",
             html: `
@@ -1165,7 +1173,7 @@ exports.funnelNoAsistidas = onSchedule({
             `,
           };
           // Mandamos el segundo mensaje recordatorio
-          await transporter.sendMail(mailOptions)
+          await getTransporter().sendMail(mailOptions)
               .then((success) => {
                 logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -1182,7 +1190,7 @@ exports.funnelNoAsistidas = onSchedule({
               });
         } else if (dias === 10) {
           const mailOptions = {
-            from: "Tenista <REMOVED_GMAIL_USER>",
+            from: `Tenista <${GMAIL_USER.value()}>`,
             to: clase.data().correo,
             subject: "CLASE MUESTRA",
             html: `
@@ -1270,7 +1278,7 @@ exports.funnelNoAsistidas = onSchedule({
             `,
           };
           // Mandamos el tercer mensaje recordatorio
-          await transporter.sendMail(mailOptions)
+          await getTransporter().sendMail(mailOptions)
               .then((success) => {
                 logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -1291,7 +1299,7 @@ exports.funnelNoAsistidas = onSchedule({
             let mailOptions = {};
             if (numMensajes === 0) {
               mailOptions = {
-                from: "Tenista <REMOVED_GMAIL_USER>",
+                from: `Tenista <${GMAIL_USER.value()}>`,
                 to: clase.data().correo,
                 subject: "CLASE MUESTRA",
                 html: `
@@ -1373,7 +1381,7 @@ exports.funnelNoAsistidas = onSchedule({
               };
             } else if (numMensajes === 1) {
               mailOptions = {
-                from: "Tenista <REMOVED_GMAIL_USER>",
+                from: `Tenista <${GMAIL_USER.value()}>`,
                 to: clase.data().correo,
                 subject: "CLASE MUESTRA",
                 html: `
@@ -1455,7 +1463,7 @@ exports.funnelNoAsistidas = onSchedule({
               };
             } else if (numMensajes >= 2) {
               mailOptions = {
-                from: "Tenista <REMOVED_GMAIL_USER>",
+                from: `Tenista <${GMAIL_USER.value()}>`,
                 to: clase.data().correo,
                 subject: "CLASE MUESTRA",
                 html: `
@@ -1544,7 +1552,7 @@ exports.funnelNoAsistidas = onSchedule({
               };
             }
             // Mandamos mensaje si no ha recibido al menos 3 mensajes
-            await transporter.sendMail(mailOptions)
+            await getTransporter().sendMail(mailOptions)
                 .then((success) => {
                   logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -1597,6 +1605,7 @@ exports.funnelNoAsistidas = onSchedule({
 exports.funnelAsistidas = onSchedule({
   schedule: "30 22 * * *",
   timeZone: "America/Mexico_City",
+  secrets: [GMAIL_USER, GMAIL_PASS],
 }, async (event) => {
   // Primero vamos a obtener las clases que estan agendadas
   // para mandarles un mensaje en caso de que falte un dia para su clase
@@ -1619,7 +1628,7 @@ exports.funnelAsistidas = onSchedule({
 
         if (dias === 1) {
           const mailOptions = {
-            from: "Tenista <REMOVED_GMAIL_USER>",
+            from: `Tenista <${GMAIL_USER.value()}>`,
             to: clase.data().correo,
             subject: "CLASE MUESTRA",
             html: `
@@ -1730,7 +1739,7 @@ exports.funnelAsistidas = onSchedule({
             `,
           };
           // Mandamos el primer mensaje de recordatorio
-          await transporter.sendMail(mailOptions)
+          await getTransporter().sendMail(mailOptions)
               .then((success) => {
                 logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -1747,7 +1756,7 @@ exports.funnelAsistidas = onSchedule({
               });
         } else if (dias === 5) {
           const mailOptions = {
-            from: "Tenista <REMOVED_GMAIL_USER>",
+            from: `Tenista <${GMAIL_USER.value()}>`,
             to: clase.data().correo,
             subject: "CLASE MUESTRA",
             html: `
@@ -1828,7 +1837,7 @@ exports.funnelAsistidas = onSchedule({
             `,
           };
           // Mandamos el segundo mensaje recordatorio
-          await transporter.sendMail(mailOptions)
+          await getTransporter().sendMail(mailOptions)
               .then((success) => {
                 logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -1845,7 +1854,7 @@ exports.funnelAsistidas = onSchedule({
               });
         } else if (dias === 10) {
           const mailOptions = {
-            from: "Tenista <REMOVED_GMAIL_USER>",
+            from: `Tenista <${GMAIL_USER.value()}>`,
             to: clase.data().correo,
             subject: "CLASE MUESTRA",
             html: `
@@ -1942,7 +1951,7 @@ exports.funnelAsistidas = onSchedule({
             `,
           };
           // Mandamos el tercer mensaje recordatorio
-          await transporter.sendMail(mailOptions)
+          await getTransporter().sendMail(mailOptions)
               .then((success) => {
                 logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -1963,7 +1972,7 @@ exports.funnelAsistidas = onSchedule({
           if (numMensajes < 3) {
             if (numMensajes === 0) {
               mailOptions = {
-                from: "Tenista <REMOVED_GMAIL_USER>",
+                from: `Tenista <${GMAIL_USER.value()}>`,
                 to: clase.data().correo,
                 subject: "CLASE MUESTRA",
                 html: `
@@ -2076,7 +2085,7 @@ exports.funnelAsistidas = onSchedule({
               };
             } else if (numMensajes === 1) {
               mailOptions = {
-                from: "Tenista <REMOVED_GMAIL_USER>",
+                from: `Tenista <${GMAIL_USER.value()}>`,
                 to: clase.data().correo,
                 subject: "CLASE MUESTRA",
                 html: `
@@ -2158,7 +2167,7 @@ exports.funnelAsistidas = onSchedule({
               };
             } else if (numMensajes === 2) {
               mailOptions = {
-                from: "Tenista <REMOVED_GMAIL_USER>",
+                from: `Tenista <${GMAIL_USER.value()}>`,
                 to: clase.data().correo,
                 subject: "CLASE MUESTRA",
                 html: `
@@ -2256,7 +2265,7 @@ exports.funnelAsistidas = onSchedule({
               };
             }
             // Mandamos mensaje si no ha recibido al menos 3 mensajes
-            await transporter.sendMail(mailOptions)
+            await getTransporter().sendMail(mailOptions)
                 .then((success) => {
                   logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -2311,6 +2320,7 @@ exports.funnelAsistidas = onSchedule({
 exports.funnelProspectos = onSchedule({
   schedule: "0 23 * * *",
   timeZone: "America/Mexico_City",
+  secrets: [GMAIL_USER, GMAIL_PASS],
 }, async (event) => {
   try {
     const muestras = await admin.firestore().collection("ClaseMuestra")
@@ -2324,7 +2334,7 @@ exports.funnelProspectos = onSchedule({
 
     for (const clase of muestras.docs) {
       const mailOptionsInmediato = {
-        from: "Tenista <REMOVED_GMAIL_USER>",
+        from: `Tenista <${GMAIL_USER.value()}>`,
         to: clase.data().correo,
         subject: "CLASE MUESTRA",
         html: `
@@ -2404,7 +2414,7 @@ exports.funnelProspectos = onSchedule({
         `,
       };
       const mailOptionsTresDias = {
-        from: "Tenista <REMOVED_GMAIL_USER>",
+        from: `Tenista <${GMAIL_USER.value()}>`,
         to: clase.data().correo,
         subject: "CLASE MUESTRA",
         html: `
@@ -2481,7 +2491,7 @@ exports.funnelProspectos = onSchedule({
         `,
       };
       const mailOptionsSieteDias = {
-        from: "Tenista <REMOVED_GMAIL_USER>",
+        from: `Tenista <${GMAIL_USER.value()}>`,
         to: clase.data().correo,
         subject: "CLASE MUESTRA",
         html: `
@@ -2567,7 +2577,7 @@ exports.funnelProspectos = onSchedule({
         // Validamos si ya se han enviado mensajes de seguimiento
         if (estatus === "----/--/--") {
           // Enviamos el primer mensaje de confirmacion
-          await transporter.sendMail(mailOptionsInmediato)
+          await getTransporter().sendMail(mailOptionsInmediato)
               .then(async (success) => {
                 logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -2587,7 +2597,7 @@ exports.funnelProspectos = onSchedule({
           const dias = diasDesdeFecha(clase.data().estatus);
 
           if (dias === 0 || dias === 1) {
-            await transporter.sendMail(mailOptionsInmediato)
+            await getTransporter().sendMail(mailOptionsInmediato)
                 .then(async (success) => {
                   logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -2603,7 +2613,7 @@ exports.funnelProspectos = onSchedule({
                   logger.error("ERROR AL ENVIAR CORREO:", error);
                 });
           } else if (dias === 3) {
-            await transporter.sendMail(mailOptionsTresDias)
+            await getTransporter().sendMail(mailOptionsTresDias)
                 .then(async (success) => {
                   logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -2619,7 +2629,7 @@ exports.funnelProspectos = onSchedule({
                   logger.error("ERROR AL ENVIAR CORREO:", error);
                 });
           } else if (dias === 7) {
-            await transporter.sendMail(mailOptionsSieteDias)
+            await getTransporter().sendMail(mailOptionsSieteDias)
                 .then(async (success) => {
                   logger.info("CORREO ENVIADO:", success.response, clase.id);
 
@@ -2639,7 +2649,7 @@ exports.funnelProspectos = onSchedule({
 
             if (mensajes < 3) {
               if (mensajes === 0 || mensajes === 1) {
-                await transporter.sendMail(mailOptionsInmediato)
+                await getTransporter().sendMail(mailOptionsInmediato)
                     .then(async (success) => {
                       logger.info("CORREO ENVIADO:",
                           success.response, clase.id);
@@ -2656,7 +2666,7 @@ exports.funnelProspectos = onSchedule({
                       logger.error("ERROR AL ENVIAR CORREO:", error);
                     });
               } else if (mensajes === 2) {
-                await transporter.sendMail(mailOptionsTresDias)
+                await getTransporter().sendMail(mailOptionsTresDias)
                     .then(async (success) => {
                       logger.info("CORREO ENVIADO:",
                           success.response, clase.id);
@@ -2673,7 +2683,7 @@ exports.funnelProspectos = onSchedule({
                       logger.error("ERROR AL ENVIAR CORREO:", error);
                     });
               } else if (mensajes >= 3) {
-                await transporter.sendMail(mailOptionsSieteDias)
+                await getTransporter().sendMail(mailOptionsSieteDias)
                     .then(async (success) => {
                       logger.info("CORREO ENVIADO:",
                           success.response, clase.id);
@@ -2729,6 +2739,7 @@ exports.funnelProspectos = onSchedule({
 exports.funnelCancelacion = onSchedule({
   schedule: "30 19 * * *",
   timeZone: "America/Mexico_City",
+  secrets: [GMAIL_USER, GMAIL_PASS],
 }, async (event) => {
   try {
     const academias = await admin.firestore().collection("Academias").get();
@@ -2791,7 +2802,7 @@ exports.funnelCancelacion = onSchedule({
 
                 // Ahora mandamos el mensaje
                 const mailOptions = {
-                  from: "Tenista <REMOVED_GMAIL_USER>",
+                  from: `Tenista <${GMAIL_USER.value()}>`,
                   to: muestra.data().correo,
                   subject: "CLASE MUESTRA",
                   html: `
@@ -2869,7 +2880,7 @@ exports.funnelCancelacion = onSchedule({
                   `,
                 };
 
-                await transporter.sendMail(mailOptions)
+                await getTransporter().sendMail(mailOptions)
                     .then((success) => {
                       logger.info("CORREO ENVIADO:", success.response);
 
@@ -2974,7 +2985,7 @@ exports.generatePDF = onRequest(async (req, res) => {
 });
 
 // Funcion de prueba para los mensajes SMS con Twilio
-exports.smsTwilioTest = onRequest(async (req, res) => {
+exports.smsTwilioTest = onRequest({secrets: [TWILIO_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE]}, async (req, res) => {
   cors(req, res, async () => {
     try {
       if (req.method !== "POST") {
@@ -3019,9 +3030,9 @@ async function sendSMS(userData) {
   const {phoneNumber, message} = userData;
 
   try {
-    const sms = await client.messages.create({
+    const sms = await getTwilioClient().messages.create({
       body: message,
-      from: twilioPhone,
+      from: TWILIO_PHONE.value(),
       to: phoneNumber,
     });
 

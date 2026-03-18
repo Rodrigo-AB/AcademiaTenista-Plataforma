@@ -65,5 +65,9 @@ node_modules/
 # dotenv environment variables file
 .env
 
+# Service account keys - NEVER commit these
+*serviceAccount*.json
+key.json
+
 # dataconnect generated files
 .dataconnect
