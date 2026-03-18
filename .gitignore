@@ -2,3 +2,10 @@ node_modules/
 nul
 .firebase/
 *.appspot.com
+
+# Credentials - NEVER commit
+credentials/
+key.json
+*serviceAccount*.json
+*.jks
+.env
